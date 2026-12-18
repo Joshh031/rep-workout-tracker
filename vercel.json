@@ -1,4 +1,5 @@
 {
+  "functions": { "api/mcp.js": { "includeFiles": "src/session/**" } },
   "rewrites": [
     {
       "source": "/.well-known/oauth-protected-resource/api/mcp",

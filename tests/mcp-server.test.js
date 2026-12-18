@@ -13,9 +13,9 @@ test('MCP exposes only protocol and tool descriptions before OAuth, without data
  globalThis.fetch=async()=>{requests++;throw Error('Discovery must not access data or JWKS')};
  try{
   const init=await run('POST',{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-11-25'}});
-  assert.equal(init.status,200);assert.equal(init.body.result.serverInfo.version,'1.1.1');
+  assert.equal(init.status,200);assert.equal(init.body.result.serverInfo.version,'1.2.0');
   const list=await run('POST',{jsonrpc:'2.0',id:2,method:'tools/list'});
-  assert.deepEqual(list.body.result.tools.map(t=>t.name),['rep_get_workouts','rep_save_run','rep_save_workout']);
+  assert.deepEqual(list.body.result.tools.map(t=>t.name),['rep_get_workouts','rep_save_run','rep_save_workout','rep_start_session','rep_resume_session','rep_read_draft','rep_sync_draft','rep_finish_session']);
   for(const tool of list.body.result.tools)assert.ok(tool.securitySchemes.every(s=>s.type==='oauth2'));
   assert.equal(requests,0);
  }finally{globalThis.fetch=originalFetch;}
@@ -49,7 +49,7 @@ test('MCP negotiates supported versions and advertises permissions and workflow'
    assert.equal(init.body.result.protocolVersion,version);assert.match(init.body.result.instructions,/read back/i);
   }
   const list=await run('POST',{jsonrpc:'2.0',id:2,method:'tools/list'},auth);
-  assert.deepEqual(list.body.result.tools.map(t=>t.name),['rep_get_workouts','rep_save_run','rep_save_workout']);
+  assert.deepEqual(list.body.result.tools.map(t=>t.name),['rep_get_workouts','rep_save_run','rep_save_workout','rep_start_session','rep_resume_session','rep_read_draft','rep_sync_draft','rep_finish_session']);
   assert.equal(list.body.result.tools[0].annotations.readOnlyHint,true);
   assert.deepEqual(list.body.result.tools[1].securitySchemes,[{type:'oauth2',scopes:['rep:read','rep:write']}]);
   const reject=await run('POST',{jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'rep_save_workout',arguments:{}}},auth);

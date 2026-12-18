@@ -1,4 +1,5 @@
 // Stateless MCP adapter: public protocol/tool descriptions, private workout tools.
+import {liveTools, liveResource, resourceBody, callLive, actions} from './_live-mcp.js';
 import {authorizeMcp} from './_oauth.js';
 import workoutApi from './chatgpt-workouts.js';
 import runApi from './chatgpt-runs.js';
@@ -8,7 +9,7 @@ const VERSION=VERSIONS.at(-1);
 const METADATA='https://rep-workout-tracker.vercel.app/.well-known/oauth-protected-resource';
 const ORIGINS=new Set(['https://chatgpt.com','https://rep-workout-tracker.vercel.app']);
 const TYPES=['chest','back','legs','shoulders','biceps','triceps','run'];
-const instructions='Use REP as the source of truth for Workout Goals coaching. Read recorded workouts before discussing progression or saving. Interpret NxRxW as sets x reps x pounds; expand every group, including semicolon-separated groups. Confirm the date (America/New_York), workout type, names and all sets, reps and weights before saving; clarify ambiguity. Never save plans. Reuse the same idempotencyKey on retries. After saving, read back the returned workout ID and report only verified data. For runs, confirm cumulative stops, total distance, elapsed time and maximum speed; use rep_save_run. Keep coaching in the current conversation.';
+const instructions='Use REP as the source of truth for Workout Goals coaching. Read recorded workouts before discussing progression or saving. Interpret NxRxW as sets x reps x pounds; expand every group, including semicolon-separated groups. Confirm the date (America/New_York), workout type, names and all sets, reps and weights before saving; clarify ambiguity. Never record plans in completed history. For a requested strength workout use rep_start_session for unchecked live targets and rep_resume_session to reopen it. The user can review and confirm checked sets in the card. Never mark prescribed sets completed by inference. Reuse the same idempotencyKey on retries. After saving, read back the returned workout ID and report only verified data. For runs, confirm cumulative stops, total distance, elapsed time and maximum speed; use rep_save_run. Keep coaching in the current conversation.';
 const TOOL_LIST=[
  {name:'rep_get_workouts',title:'Read REP workouts',description:'Read actual saved REP workouts for progression or duplicate checking. Filter by date, workout type or workout ID; use offset to page through older history. No changes.',
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
@@ -43,7 +44,7 @@ const TOOL_LIST=[
    idempotencyKey:{type:'string',minLength:16,maxLength:128,description:'Stable unique ID for this completed workout. Reuse on retries.'},
    confirmed:{type:'boolean',const:true,description:'True only after the user explicitly confirms saving these exact workout details'}
   },required:['date','type','text','idempotencyKey','confirmed'],additionalProperties:false}}
-];
+, ...liveTools];
 const reply=(res,id,result)=>res.status(200).json({jsonrpc:'2.0',id,result});
 const fail=(res,id,code,message,status=200)=>res.status(status).json({jsonrpc:'2.0',id,error:{code,message}});
 function authenticationRequired(res,id,tool,error='invalid_token'){
@@ -100,10 +101,16 @@ export default async function handler(req,res){
   console.info(JSON.stringify({event:'rep_mcp_discovery',operation:'initialize'}));
   const negotiated=VERSIONS.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:VERSION;
   res.setHeader('MCP-Protocol-Version',negotiated);
-  return reply(res,msg.id,{protocolVersion:negotiated,capabilities:{tools:{listChanged:false}},serverInfo:{name:'rep-workout-tracker',version:'1.1.1'},instructions});
+  return reply(res,msg.id,{protocolVersion:negotiated,capabilities:{tools:{listChanged:false},resources:{}},serverInfo:{name:'rep-workout-tracker',version:'1.2.0'},instructions});
  }
  res.setHeader('MCP-Protocol-Version',version||'2025-03-26');
  if(msg.method==='ping')return reply(res,msg.id,{});
+ if(msg.method==='resources/list')return reply(res,msg.id,{resources:[liveResource]});
+ if(msg.method==='resources/templates/list')return reply(res,msg.id,{resourceTemplates:[]});
+ if(msg.method==='resources/read'){
+  if(msg.params?.uri!==liveResource.uri)return fail(res,msg.id,-32002,'Unknown resource');
+  return reply(res,msg.id,{contents:[resourceBody()]});
+ }
  if(msg.method==='tools/list'){
   console.info(JSON.stringify({event:'rep_mcp_discovery',operation:'tools/list'}));
   return reply(res,msg.id,{tools:TOOL_LIST});
@@ -115,8 +122,13 @@ export default async function handler(req,res){
   // before argument handling or the private REST adapter can execute.
   if(!(await authorizeMcp(req)))return authenticationRequired(res,msg.id,tool);
   const args=msg.params?.arguments??{};
-  if(['rep_save_workout','rep_save_run'].includes(tool.name)&&!(await authorizeMcp(req,'rep:write'))){
+  if(!tool.annotations.readOnlyHint&&!(await authorizeMcp(req,'rep:write'))){
    return authenticationRequired(res,msg.id,tool,'insufficient_scope');
+  }
+  if(Object.hasOwn(actions,tool.name)){
+   if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!Object.hasOwn(tool.inputSchema.properties,k))||
+     tool.inputSchema.required.some(k=>!Object.hasOwn(args,k)))return fail(res,msg.id,-32602,'Invalid session arguments');
+   return reply(res,msg.id,await callLive(tool,args));
   }
   if(!validateArgs(tool,args))return fail(res,msg.id,-32602,'Invalid tool arguments; saving requires confirmed: true and complete workout details');
   const {status,payload}=await invokeWorkoutApi(tool.name==='rep_get_workouts'?'GET':'POST',args,tool.name==='rep_save_run');

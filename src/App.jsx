@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, Fragment } from "react";
+import { useState, useRef, useEffect, Fragment, lazy, Suspense } from "react";
 import { normalizeName, findLastMatch, compareSets } from "./compare.js";
 import { parseWorkoutText } from "./parse.js";
 import { exerciseRecords } from "./pr-records.js";
@@ -3511,7 +3511,8 @@ function getUserId() {
 }
 
 // ── ROOT ───────────────────────────────────────────────────────────────────
-const TAB_KEYS = ["workout", "progress", "recovery", "daily", "sleep", "history"];
+const LiveWorkout = lazy(() => import("./session/Live.jsx"));
+const TAB_KEYS = ["live", "workout", "progress", "recovery", "daily", "sleep", "history"];
 export default function App() {
   // A tapped reminder opens /?tab=daily etc.
   const [tab, setTab] = useState(() => {
@@ -3667,7 +3668,8 @@ export default function App() {
   const needsReminder = needsDailyLog || needsStretches || needsBreathing;
 
   const TABS = [
-    { key: "workout", label: "WORKOUT", flex: 2 },
+    { key: "workout", label: "WORKOUT", flex: 1.25 },
+    { key: "live", label: "LIVE", flex: 0.7 },
     { key: "progress", label: "PROGRESS", flex: 1 },
     { key: "recovery", label: "RECOVERY", flex: 1 },
   ];
@@ -3697,7 +3699,13 @@ export default function App() {
           {/* Tab pills */}
           <div style={{ display: "flex", gap: 0, marginBottom: -1 }}>
             {TABS.map(t => (
-              <button key={t.key} onClick={() => setTab(t.key)} style={{
+              <button key={t.key} onClick={() => {
+                setTab(t.key);
+                const url=new URL(window.location.href);
+                url.searchParams.set("tab",t.key);
+                if(t.key!=="live")url.searchParams.delete("session");
+                window.history.replaceState(null,"",url);
+              }} style={{
                 flex: t.flex || 1,
                 background: "none", border: "none",
                 borderBottom: `2px solid ${tab === t.key ? "#ff4d00" : "transparent"}`,
@@ -3729,6 +3737,7 @@ export default function App() {
           </div>
         ) : (
           <>
+            {tab === "live" && <Suspense fallback={<p>Loading session…</p>}><LiveWorkout apiFetch={apiFetch} history={history} setHistory={setHistory} /></Suspense>}
             {tab === "workout" && <WorkoutTab history={history} setHistory={setHistory} saveEntry={saveWorkoutEntry} deleteEntry={deleteWorkoutEntry} dailyLog={dailyLog} setDailyLog={setDailyLog} saveDailyEntry={saveDailyEntry} updateDailyEntry={updateDailyEntry} sleepLog={sleepLog} needsReminder={needsReminder} needsDailyLog={needsDailyLog} needsStretches={needsStretches} needsBreathing={needsBreathing} onGoToDaily={() => {setTab("recovery");setRecoveryView("daily");}} onGoToHistory={() => setTab("progress")} />}
             {tab === "recovery" && <div style={{margin:"12px 16px",padding:"12px 14px",background:"#1b1b1b",border:"1px solid #303030",borderRadius:8}}>
               <div style={{fontSize:10,color:"#ff4d00",letterSpacing:2,marginBottom:8}}>CHATGPT CONNECTION SETUP</div>

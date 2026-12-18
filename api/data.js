@@ -10,6 +10,7 @@
 // enabled on the tables with no public policies, which is what locks out
 // direct anon-key access.
 
+import { liveRequest } from "./_live.js";
 import { checkAuth } from "./_auth.js";
 import { supabaseConfig, supabaseHeaders } from "./_supabase.js";
 
@@ -21,6 +22,12 @@ const METHODS = new Set(["GET", "POST", "PATCH", "DELETE"]);
 export default async function handler(req, res) {
   if (!checkAuth(req, res)) return;
 
+  if (req.query?.table === "live") {
+    res.setHeader("Cache-Control", "private, no-store");
+    if (req.method !== "POST") return res.status(405).json({error:"POST required"});
+    const {status,payload} = await liveRequest(req.body?.action, req.body?.args);
+    return res.status(status).json(payload);
+  }
   const { url: base, key } = supabaseConfig();
   if (!base || !key) {
     return res.status(500).json({ error: "Supabase env vars not configured" });

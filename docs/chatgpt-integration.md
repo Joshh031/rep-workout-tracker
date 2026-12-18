@@ -133,3 +133,27 @@ existing workout through the connected MCP tool, then perform an approved
 save/read-back/retry test. Do not recreate the existing plugin, Auth0 resources
 or database. The user's signed-in browser must perform any required consent;
 the cloud browser cannot reuse that browser session.
+
+## REP Live
+
+Use the Live tab or `/?tab=live&session=YYYY-MM-DD_type` to open an authenticated
+session. Both the React app and the MCP App use the same controller, layout and
+private revision store. Dates are New York calendar days. Sessions are keyed
+by account, date and strength type. Repeating start resumes the existing session.
+
+- `rep_start_session` takes prescribed weight and rep pairs, rest seconds and
+  optional cues, history and progression targets. It initializes unchecked sets.
+- `rep_resume_session` reopens the latest version, optionally by key. The rendered
+  card also requests the current revision when reopened from an older result.
+- App-only tools read and save private revisions. Both the app's existing
+  passphrase gate and MCP OAuth paths bind access to the configured REP user.
+- The device stages pending edits when storage is available. Writes run serially,
+  with a single newest pending snapshot. Wait for **Saved to REP** before leaving
+  a suspended or storage-limited client. The app retains manual backup and restore.
+- Only an explicit confirmation from Log finalizes the latest acknowledged
+  revision. PostgreSQL checks an existing workout for the same date and type,
+  commits checked sets atomically, and verifies them before returning the ID.
+  Different existing records require review. Superseded drafts remain private
+  for recovery. Neither client can edit a finalized session through this route.
+- Apply the live migration before deploying. It grants no direct client access.
+  Use the existing service role and REP_USER_ID. No new browser credentials.
