@@ -9,8 +9,8 @@ self.addEventListener("push", (e) => {
   const title = data.title || "REP";
   const opts = {
     body: data.body || "Time to log your day",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    icon: "/icon-192.png?v=2",
+    badge: "/icon-192.png?v=2",
     tag: data.tag || "rep-reminder", // same tag replaces an older unread reminder
     data: { url: data.url || "/" },
   };

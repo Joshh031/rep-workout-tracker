@@ -108,8 +108,8 @@ export default async function handler(req,res){
  if(msg.method==='resources/list')return reply(res,msg.id,{resources:[liveResource]});
  if(msg.method==='resources/templates/list')return reply(res,msg.id,{resourceTemplates:[]});
  if(msg.method==='resources/read'){
-  if(msg.params?.uri!==liveResource.uri)return fail(res,msg.id,-32002,'Unknown resource');
-  return reply(res,msg.id,{contents:[resourceBody()]});
+  if(![liveResource.uri,'ui://rep/live-v1.html'].includes(msg.params?.uri))return fail(res,msg.id,-32002,'Unknown resource');
+  return reply(res,msg.id,{contents:[{...resourceBody(),uri:msg.params.uri}]});
  }
  if(msg.method==='tools/list'){
   console.info(JSON.stringify({event:'rep_mcp_discovery',operation:'tools/list'}));

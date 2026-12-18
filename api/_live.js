@@ -1,3 +1,5 @@
+import {newPlan} from '../src/session/scenario.js';
+export {newPlan};
 import {supabaseConfig, supabaseHeaders} from './_supabase.js';
 
 const types = ['chest','back','legs','shoulders','biceps','triceps'];
@@ -23,18 +25,10 @@ export function validSnapshot(o) {
       Array.isArray(e.s) && int(e.s.length,1,12) && e.s.every(setOK)) &&
     int(o.b,0,o.ex[o.a].s.length-1) && Array.isArray(o.cuts) && o.cuts.length<=12 &&
     o.cuts.every(c=>c && int(c.k,0,11) && setOK(c.s) && !c.s[2]) &&
+    (o.scenario==null || ([30,40,50].includes(o.scenario.minutes) && Array.isArray(o.scenario.limits) &&
+      o.scenario.limits.length===o.ex.length && o.scenario.limits.some(n=>n>0) &&
+      o.scenario.limits.every((n,i)=>int(n,0,o.ex[i].s.length)))) &&
     Buffer.byteLength(JSON.stringify(o))<48000;
-}
-
-export function newPlan({date,type,title,duration,exercises}) {
-  if(!Array.isArray(exercises) || !int(exercises.length,1,12)) return null;
-  const ex=exercises.map((v,k)=>{
-    if (!v || typeof v.name!=='string'||!Array.isArray(v.sets)) return null;
-    return {k,n:v.name.trim(),t:v.restSeconds??90,i:v.stepLb??5,cue:v.cue??'',
-      history:v.history??'',form:v.form??'',optionalLast:v.optionalLast===true,
-      s:v.sets.map(s=>[s?.weight,s?.reps,0,s?.weight,s?.reps])};
-  });
-  return {key:date+'_'+type,title:title||type,duration:duration||'',ex,note:'',a:0,b:0,end:0,cuts:[]};
 }
 
 async function db(path, body) {

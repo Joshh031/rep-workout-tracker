@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="anatomy" viewBox="0 0 234 164" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Posterior view of the upper body with lats, mid-back and rear delts highlighted in blue">
+<defs>
+<pattern id="repGridFuture" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#9dd4ff" opacity=".18" stroke-width=".7"/></pattern>
+<linearGradient id="repMusFuture" x2=".8" y2="1"><stop stop-color="#a8e5ff"/><stop offset=".32" stop-color="#418bef"/><stop offset="1" stop-color="#102d6c"/></linearGradient>
+<linearGradient id="repLatFuture" x1=".8" y1=".14" x2=".1" y2=".85"><stop stop-color="#75efff"/><stop offset=".32" stop-color="#21a2ff"/><stop offset=".74" stop-color="#2c62fb"/><stop offset="1" stop-color="#1648b7"/></linearGradient>
+<linearGradient id="repArmFuture" x1=".7" y1="0" x2=".4" y2="1"><stop stop-color="#68a4ec"/><stop offset=".28" stop-color="#2757a3"/><stop offset="1" stop-color="#0e2550"/></linearGradient>
+<linearGradient id="rfadeFuture" x2="0" y2="1"><stop offset=".65" stop-color="white"/><stop offset="1" stop-color="#252525"/></linearGradient>
+<mask id="repMaskFuture"><rect width="234" height="164" fill="url(#rfadeFuture)"/></mask>
+<g id="repSideFuture" stroke="#0d2b61" stroke-width="1" stroke-linejoin="round">
+<path fill="url(#repArmFuture)" stroke="#75b7ff" stroke-width=".75" d="M0 -14Q24 -9 22 13L19 19Q24 13 23 21T17 29L17 38Q25 44 50 47Q76 42 82 73L82 83Q91 100 91 120Q99 125 109 168H72L70 145L71 137Q59 116 54 86Q49 105 37 127L35 138L41 168H0Z"/>
+<path fill="#112d5c" d="M0 -5Q23 -7 20 14Q17 26 12 28Q5 25 0 29Z"/>
+<path fill="#23559d" d="M18 25Q18 40 40 45L26 45L14 36Z"/>
+<path fill="url(#repMusFuture)" d="M0 30Q6 24 14 27Q15 40 50 47Q30 48 12 62Q7 65 0 61Z"/>
+<path fill="url(#repLatFuture)" d="M0 58Q13 61 21 55Q38 47 51 47Q42 50 37 63C24 87 15 85 0 111Z"/>
+<path fill="url(#repMusFuture)" d="M17 84Q27 82 38 60Q42 71 56 76Q37 75 17 84Z"/>
+<path fill="#1b51a1" d="M22 84Q35 76 58 76Q44 93 22 90L10 96Z"/>
+<path fill="#1a3b79" d="M1 105Q28 108 45 111L35 137L41 170H1Z"/>
+<path fill="url(#repLatFuture)" stroke="#51b9ff" d="M4 108Q15 93 29 89Q47 86 57 75Q54 86 49 101C46 112 37 120 30 124L1 145Q6 131 4 108Z"/>
+<path fill="#173368" d="M0 99L4 103C9 124 15 137 22 146L0 170Z"/>
+<path fill="#2564af" d="M24 134L39 120L34 140L37 156Q31 146 24 145Z"/>
+<path fill="url(#repLatFuture)" stroke="#7ac4ff" d="M37 59Q46 42 64 48Q81 53 82 81Q74 74 59 74Q42 71 37 59Z"/>
+<path fill="url(#repArmFuture)" d="M63 49Q83 53 82 84Q77 76 70 74Q75 59 63 49Z"/>
+<path fill="url(#repArmFuture)" d="M59 75Q83 68 91 111L90 121L79 118Q78 95 59 75Z"/>
+<path fill="url(#repArmFuture)" d="M55 77Q72 78 78 121L72 131Q61 112 55 77Z"/>
+<path fill="#0b2459" d="M78 108L79 128L85 138L89 121Q81 122 78 108Z"/>
+<path fill="#1e4c96" d="M90 119Q104 134 111 169L93 167Q86 151 90 119Z"/>
+<path fill="none" opacity=".54" stroke="#c2eeff" stroke-width=".75" d="M3 34L5 54M9 29Q13 44 29 47M12 30Q15 40 31 44M2 63Q16 69 37 54M2 68Q19 75 35 60M2 76Q20 76 30 68M2 86Q12 84 19 81M46 57Q50 50 62 50M42 60Q58 52 70 65M45 63Q59 59 67 69M6 109Q40 93 53 82M6 114Q37 102 51 90M7 121Q44 105 48 98M10 128Q40 112 45 106M13 133L34 119M59 81Q68 85 74 106M73 77Q84 86 87 110"/>
+</g>
+</defs>
+<g mask="url(#repMaskFuture)">
+<rect width="234" height="164" fill="url(#repGridFuture)"/>
+<g stroke="#78bfff" fill="none" opacity=".48" stroke-width=".8"><circle cx="117" cy="82" r="76"/><circle cx="117" cy="82" r="94" stroke-dasharray="3 5"/></g>
+<g transform="translate(117 -4)"><use href="#repSideFuture"/><use href="#repSideFuture" transform="scale(-1 1)"/><path d="M0 30V145" stroke="#061e47" stroke-width="1.5"/></g>
+</g>
+</svg>

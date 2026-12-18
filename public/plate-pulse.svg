@@ -1,25 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
-<radialGradient id="bg"><stop stop-color="#132e54"/><stop offset="1" stop-color="#051126"/></radialGradient>
-<linearGradient id="rim" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#9db8cf"/><stop offset=".45" stop-color="#34465c"/><stop offset="1" stop-color="#151e31"/></linearGradient>
-<linearGradient id="blue" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#4be9ff"/><stop offset=".5" stop-color="#078cff"/><stop offset="1" stop-color="#1548c9"/></linearGradient>
-<filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
-</defs>
-<rect width="512" height="512" rx="105" fill="url(#bg)"/>
-<rect x="14" y="14" width="484" height="484" rx="96" fill="none" stroke="#1554a1" stroke-opacity=".45" stroke-width="5"/>
-<circle cx="250" cy="262" r="188" fill="#000a1c" opacity=".65" filter="url(#shadow)"/>
-<circle cx="250" cy="248" r="176" fill="url(#rim)" stroke="#b4d1e4" stroke-width="3"/>
-<circle cx="250" cy="248" r="147" fill="#122139" stroke="#071226" stroke-width="9"/>
-<g fill="#061326" stroke="#4f667d" stroke-width="5">
-<path d="M200 120 Q250 99 300 120 L291 168 Q250 153 209 168Z"/>
-<path d="M110 209 Q104 262 135 311 L178 286 Q155 247 160 218Z"/>
-<path d="M342 208 Q355 260 329 305 L288 281 Q308 247 295 213Z"/>
-<path d="M198 328 Q249 350 302 330 L291 378 Q250 394 209 379Z"/>
-</g>
-<circle cx="250" cy="248" r="60" fill="url(#rim)" stroke="#a0b8cd" stroke-width="3"/>
-<circle cx="250" cy="248" r="34" fill="#041127" stroke="#122944" stroke-width="6"/>
-<path d="M103 355 L174 282 L210 319 L266 319 L341 223 L370 248 L416 173" fill="none" stroke="#031d4c" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M103 355 L174 282 L210 319 L266 319 L341 223 L370 248 L416 173" fill="none" stroke="url(#blue)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M386 168 L439 141 L438 206 L417 182Z" fill="url(#blue)" stroke="#63e9ff" stroke-width="3"/>
-<path d="M115 349 L174 290 L212 327" fill="none" stroke="#8df8ff" stroke-opacity=".7" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="REP">
+ <defs>
+  <linearGradient id="surface" x1="0" y1="1" x2="0.93" y2="0">
+   <stop stop-color="#050d1e"/><stop offset=".55" stop-color="#0a2147"/><stop offset="1" stop-color="#154b9e"/>
+  </linearGradient>
+  <linearGradient id="speed" x1="0" x2="0" y1="1" y2="0"><stop stop-color="#2686ff"/><stop offset="1" stop-color="#75caff"/></linearGradient>
+ </defs>
+ <rect width="512" height="512" fill="url(#surface)"/>
+ <g transform="translate(54 334) skewX(-11)">
+  <path fill="url(#speed)" d="M0 0 25-156H54L29 0ZM42 0 67-156H96L71 0Z"/>
+  <g fill="#fff" transform="translate(102 0) scale(.205 -.223)">
+   <path transform="translate(-44 0)" d="M306 10 229 286Q227 290 224 290H190Q185 290 185 285V12Q185 7 181.5 3.5Q178 0 173 0H56Q51 0 47.5 3.5Q44 7 44 12V688Q44 693 47.5 696.5Q51 700 56 700H258Q313 700 356.0 673.5Q399 647 422.5 599.0Q446 551 446 489Q446 430 423.5 385.0Q401 340 361 315Q359 314 358.0 312.5Q357 311 358 309L450 14L451 10Q451 0 440 0H320Q309 0 306 10ZM185 574V403Q185 398 190 398H235Q266 398 285.5 422.5Q305 447 305 488Q305 530 285.5 554.5Q266 579 235 579H190Q185 579 185 574Z"/>
+   <path transform="translate(412 0)" d="M399 579H190Q185 579 185 574V416Q185 411 190 411H310Q315 411 318.5 407.5Q322 404 322 399V302Q322 297 318.5 293.5Q315 290 310 290H190Q185 290 185 285V126Q185 121 190 121H399Q404 121 407.5 117.5Q411 114 411 109V12Q411 7 407.5 3.5Q404 0 399 0H56Q51 0 47.5 3.5Q44 7 44 12V688Q44 693 47.5 696.5Q51 700 56 700H399Q404 700 407.5 696.5Q411 693 411 688V591Q411 586 407.5 582.5Q404 579 399 579Z"/>
+   <path transform="translate(835 0)" d="M445 488Q445 395 395.0 339.0Q345 283 264 283H189Q184 283 184 278V12Q184 7 180.5 3.5Q177 0 172 0H55Q50 0 46.5 3.5Q43 7 43 12V689Q43 694 46.5 697.5Q50 701 55 701H257Q312 701 355.0 674.0Q398 647 421.5 598.5Q445 550 445 488ZM304 485Q304 529 284.5 554.0Q265 579 233 579H189Q184 579 184 574V398Q184 393 189 393H233Q265 393 284.5 417.5Q304 442 304 485Z"/>
+  </g>
+ </g>
 </svg>

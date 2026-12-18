@@ -156,6 +156,15 @@
 #rep-live .info{color:var(--done);background:var(--doneBg);padding:12px;border-radius:10px}
 #rep-live .stepper input{width:100%;min-width:0}
 #rep-live .meta {overflow-wrap:anywhere}
+#rep-live .scenarios{padding:13px var(--pad);border-bottom:1px solid var(--faint);font-size:13px}
+#rep-live .scenarios span{font-size:12px;color:var(--muted)}
+#rep-live .scenarios .warn{color:var(--warn)}
+#rep-live .sc-buttons{display:flex;gap:3px;margin-top:9px;background:var(--well);padding:4px;border-radius:13px}
+#rep-live .sc-buttons button{flex:1;font-weight:700;font-size:13px;color:var(--muted);border-radius:10px}
+#rep-live .sc-buttons button[aria-pressed=true]{background:var(--surface);color:var(--blue);box-shadow:0 2px 7px #091b421a}
+#rep-live .pin{margin-top:10px;min-height:44px}
+#rep-live .pin input{width:20px;height:20px}
+#rep-live .title{max-width:100%}
 </style>
 <div class="product">
 <div class="hero">
@@ -211,7 +220,7 @@
 </div>
 <div id="rp-clock" class="clock" hidden><div class="flex">Rest <strong id="rp-time" role="timer"></strong></div><div class="flex"><button class="linky" data-act="more">+15s</button><button class="linky" data-act="stop">End rest</button></div></div>
 <div id="rp-msg" class="notice" role="alert" hidden></div>
-<div id="rp-alert" class="notice" hidden role="status"></div><div id="rp-body"></div>
+<div id="rp-alert" class="notice" hidden role="status"></div><div id="rp-scenarios"></div><div id="rp-body"></div>
 <div class="footer"><span>Only checked sets go into history</span><button class="linky" data-act="backup">Backup</button></div>
 </div>
 </div>

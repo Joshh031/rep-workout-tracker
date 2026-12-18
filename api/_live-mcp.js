@@ -1,11 +1,11 @@
 import {readFileSync} from 'node:fs';
 import {liveRequest} from './_live.js';
 
-const uri='ui://rep/live-v1.html';
+const uri='ui://rep/live-v2.html';
 export const liveResource={uri,name:'REP Live',mimeType:'text/html;profile=mcp-app'};
 export function resourceBody(){
   const layout=readFileSync('src/session/layout.html','utf8').replace('id="rep-live"','id="rep-live" hidden');
-  const source=['sync','card','bridge'].map(f=>readFileSync('src/session/'+f+'.js','utf8').replace(/^export function /gm,'function ')).join('\n');
+  const source=['sync','scenario','card','bridge'].map(f=>readFileSync('src/session/'+f+'.js','utf8').replace(/^import .*?;$/gm,'').replace(/^export function /gm,'function ')).join('\n');
   return {...liveResource,_meta:{ui:{prefersBorder:false,csp:{connectDomains:[],resourceDomains:[]}}},
     text:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;font:15px system-ui;color-scheme:light dark}#loading{padding:16px}</style><div id="loading">Restoring REP session…</div>'+layout+'<script type="module">'+source+'\nconnectSession(mountCard,syncSession)</script>'};
 }
@@ -34,7 +34,7 @@ function tool(name,title,description,inputSchema,render){
 }
 export const liveTools=[
   tool('rep_start_session','Start REP Live','Start a private in-progress strength workout with unchecked targets. Reopening the same date and type preserves existing edits. Does not record a completed workout.',
-    object({date:{...string,description:'YYYY-MM-DD, New York time'},type:{...string,enum:['back','legs','chest','shoulders','biceps','triceps']},title:{...string,maxLength:36},duration:{...string,maxLength:24},exercises},['date','type','exercises']),true),
+    object({date:{...string,description:'YYYY-MM-DD, New York time'},type:{...string,enum:['back','legs','chest','shoulders','biceps','triceps']},title:{...string,maxLength:36},duration:{...string,maxLength:24},minutes:{type:'integer',enum:[30,40,50],description:'Available training minutes. Supply the full program. REP keeps the complete plan for restoration.'},exercises},['date','type','exercises']),true),
   tool('rep_resume_session','Resume REP Live','Reopen the last REP session, or a specific date and type, with edited loads and completion checks intact.',object({key}),true),
   tool('rep_read_draft','Refresh session','Read the most recent revision of this session.',object({key},['key'])),
   tool('rep_sync_draft','Save edits','Keep changes in the private draft only. Never adds a workout to history.',object(version,['snapshot','revision'])),

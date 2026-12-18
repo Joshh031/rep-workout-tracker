@@ -1,6 +1,8 @@
+import {visibleCounts,remainingTime,applyTime,mirrorSled} from './scenario.js';
 
-export function mountCard(root,row,request,storage,syncSession,offline=false) {
+export function mountCard(root,row,request,storage,syncSession,offline=false,demo=false) {
 const $=q=>root.querySelector(q),body=$('#rp-body'),indicator=$('#rp-save'),alertBox=$('#rp-alert')
+const scenarioPanel=$('#rp-scenarios')
 const key=row.session_key, [day,type]=key.split('_')
 const dateLabel=new Date(day+'T12:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'})
 let d,mode='plan',tone='',status='',locked=false,archive=false
@@ -14,7 +16,7 @@ function acceptable(o){
 const setOK=s=>Array.isArray(s)&&s.length===5&&validW(s[0])&&validR(s[1])&&[0,1].includes(s[2])&&validW(s[3])&&validR(s[4])
 return o&&o.key===key&&typeof o.title==='string'&&typeof o.duration==='string'&&Array.isArray(o.ex)&&o.ex.length>0&&o.ex.length<=12&&o.ex.every(e=>Number.isInteger(e.k)&&e.k>=-1&&e.k<12&&typeof e.n==='string'&&e.n.trim().length>0&&e.n.length<=48&&Number.isInteger(e.t)&&e.t>=15&&e.t<=300&&validW(e.i)&&e.i>0&&Array.isArray(e.s)&&e.s.length>0&&e.s.length<=12&&e.s.every(setOK))&&typeof o.note==='string'&&o.note.length<=350&&Number.isInteger(o.a)&&o.a>=0&&o.a<o.ex.length&&Number.isInteger(o.b)&&o.b>=0&&o.b<o.ex[o.a].s.length&&Number.isFinite(o.end)&&Array.isArray(o.cuts)&&o.cuts.length<=12&&o.cuts.every(c=>Number.isInteger(c.k)&&c.k>=0&&c.k<=11&&setOK(c.s)&&!c.s[2])
 }
-function draftFlag(t,kind=''){status=t;tone=kind;indicator.textContent=t;indicator.dataset.state=kind;indicator.dataset.act=kind==='bad'?'backup':'review'}
+function draftFlag(t,kind=''){if(demo){t=archive?'Demo complete':'Demo only';kind=''}status=t;tone=kind;indicator.textContent=t;indicator.dataset.state=kind;indicator.dataset.act=kind==='bad'?'backup':'review'}
 function msg(s=''){const e=$('#rp-msg');e.textContent=s;e.hidden=!s}
 function restore(o){
 if(!acceptable(o))return false
@@ -53,7 +55,8 @@ async function record(){
   }catch(error){draftFlag('Check log','bad');msg(error.message||'Unable to verify workout.')}
   finally{locked=false;body.inert=!!sync.initial().conflict;$('.navrow').inert=body.inert}
 }
-const all=()=>d.ex.flatMap(e=>e.s),finished=()=>all().filter(s=>s[2])
+const active=()=>{const counts=visibleCounts(d);return d.ex.map((e,i)=>({...e,s:e.s.slice(0,counts[i]),idx:i})).filter(e=>e.s.length)}
+const all=()=>active().flatMap(e=>e.s),finished=()=>all().filter(s=>s[2])
 const hasOpen=()=>all().some(s=>!s[2])
 const icon=n=>'<i data-lucide="'+n+'" aria-hidden="true"></i>'
 const btn=(act,txt,cls='linky',attr='')=>'<button type="button" class="'+cls+' cursor-interaction" data-act="'+act+'" '+attr+'>'+txt+'</button>'
@@ -70,13 +73,14 @@ function top(){
 const n=all().length,done=finished().length
 $('#rp-n').textContent=n+' sets'
 $('.title').textContent=d.title.toUpperCase()
+$('.brandline .micro').textContent=demo?'Demo session':archive?'Workout summary':'Live workout'
 $('.title').style.fontSize=d.title.length>15?'clamp(24px,7.7cqi,45px)':''
 $('.when span').textContent=dateLabel
 $('.anatomy').style.display=type==='back'?'':'none'
-$('#rp-est').textContent=d.cuts.length?'Short plan':d.duration||type.toUpperCase()
+$('#rp-est').textContent=archive?'Complete':d.scenario?d.scenario.minutes+' min':d.duration||'Full plan'
 $('#rp-progress').innerHTML='<strong>'+done+' / '+n+'</strong> sets'+(done?' · '+total(finished())+' reps':' complete')
 let next=true
-$('#rp-rail').innerHTML=d.ex.map(e=>'<div style="flex:'+e.s.length+'">'+e.s.map(s=>{const cls=s[2]?'complete':next?'current':'';if(!s[2])next=false;return '<b class="'+cls+'"></b>'}).join('')+'</div>').join('')
+$('#rp-rail').innerHTML=active().map(e=>'<div style="flex:'+e.s.length+'">'+e.s.map(s=>{const cls=s[2]?'complete':next?'current':'';if(!s[2])next=false;return '<b class="'+cls+'"></b>'}).join('')+'</div>').join('')
 root.querySelectorAll('.navrow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===(['edit','add','delete','remove'].includes(mode)?'train':mode==='backup'?'review':mode)))
 indicator.dataset.act=tone==='bad'?'backup':'review'
 clock()
@@ -92,24 +96,38 @@ function hint(e){
 if(!e.cue)return ''
 return esc(e.cue)
 }
-const shorten=e=>e.optionalLast&&e.k>=0&&e.s.length>1&&!e.s.at(-1)[2]
+function scenarioBar(){
+  const choice=d.scenario?.minutes||0, needs=remainingTime(d), budget=choice&&needs>choice
+  const counts=visibleCounts(d)
+  const removed=d.ex.flatMap((e,i)=>counts[i]===e.s.length?[]:[esc(e.n)+' −'+(e.s.length-counts[i])])
+  const pinned=d.ex.filter(e=>e.pin).map(e=>esc(e.n))
+  const title=finished().length?'Time left':'Time available'
+  const protectedLifts=d.ex.filter((e,i)=>counts[i]===e.s.length&&/calf|calves|glute|hip[ -]?(thrust|abduct)/i.test(e.n)).map(e=>esc(e.n))
+  return '<div class="scenarios"><div class="flex spread"><b>'+title+'</b><span class="'+(budget?'warn':'')+'">~'+needs+' min remaining</span></div><div class="sc-buttons">'+
+    [30,40,50,0].map(m=>btn('budget',m?m+' min':'Full','','data-m="'+m+'" aria-pressed="'+(choice===m)+'"')).join('')+'</div>'+
+    (budget?'<div class="cue warn">Protected work needs more time. Rest periods stayed unchanged.</div>':'')+
+    (removed.length&&protectedLifts.length?'<div class="cue"><strong>Kept in full</strong> · '+protectedLifts.join(' · ')+'</div>':'')+
+    (removed.length?'<div class="cue"><strong>Set aside</strong> · '+removed.join(' · ')+'</div>':'')+
+    (pinned.length?'<div class="cue">Pinned · '+pinned.join(', ')+'</div>':'')+
+    (choice && d.scenario.done!==finished().length && hasOpen()?btn('refit','Recalculate for '+choice+' min left'):'')+'</div>'
+}
 function plan(){
-const cutCount=d.ex.filter(shorten).length
+
 return '<div class="toolbar"><span class="meta"><strong>LB × REPS</strong> · Tap a set to check off</span>'+btn('train','Train '+icon('arrow-right'))+'</div>'+
-d.ex.map((e,i)=>'<section class="lift">'+btn('open','<span class="liftName">'+esc(e.n)+'</span><span class="rest flex">'+icon('timer')+restFor(e)+'</span><span class="chev">›</span>','liftHead','data-i="'+i+'" aria-label="Open '+esc(e.n)+' for details and editing"')+tiles(e,i)+(e.cue?'<div class="cue">'+hint(e)+'</div>':'')+'</section>').join('')+
-'<div class="strip">'+btn('add','+ Add exercise')+(d.cuts.length?btn('full','Restore omitted sets'):cutCount?btn('short','Shorten to '+(all().length-cutCount)+' sets'):'')+'</div>'
+active().map(({idx:i,...e})=>'<section class="lift">'+btn('open','<span class="liftName">'+esc(e.n)+(e.pin?' · Pinned':'')+'</span><span class="rest flex">'+icon('timer')+restFor(e)+'</span><span class="chev">›</span>','liftHead','data-i="'+i+'" aria-label="Open '+esc(e.n)+' for details and editing"')+tiles(e,i)+(e.cue?'<div class="cue">'+hint(e)+'</div>':'')+'</section>').join('')+
+'<div class="strip">'+btn('add','+ Add exercise')+(d.cuts.length||d.scenario?btn('full','Restore full plan'):'')+'</div>'
 }
 function step(field,v,unit){
 return '<div><div class="unit">'+unit+'</div><div class="stepper">'+btn('minus','−','','data-f="'+field+'" aria-label="Decrease '+unit+'"')+'<input type="number" min="'+(field?1:0)+'" max="'+(field?999:2000)+'" step="'+(field?1:0.01)+'" data-f="'+field+'" aria-label="'+unit+'" inputmode="'+(field?'numeric':'decimal')+'" value="'+v+'">'+btn('plus','+','','data-f="'+field+'" aria-label="Increase '+unit+'"')+'</div></div>'
 }
 function training(){
-const e=d.ex[d.a],s=e.s[d.b],done=!!s[2],changed=s[0]!==s[3]||s[1]!==s[4]
-const choice='<div class="selectbox">'+btn('prev','‹','','aria-label="Previous exercise"')+'<select aria-label="Exercise" id="rp-choice">'+d.ex.map((x,i)=>'<option value="'+i+'" '+(i===d.a?'selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select>'+btn('next','›','','aria-label="Next exercise"')+'</div>'
+const e=active().find(x=>x.idx===d.a),s=e.s[d.b],done=!!s[2],changed=s[0]!==s[3]||s[1]!==s[4]
+const choice='<div class="selectbox">'+btn('prev','‹','','aria-label="Previous exercise"')+'<select aria-label="Exercise" id="rp-choice">'+active().map(({idx:i,...x})=>'<option value="'+i+'" '+(i===d.a?'selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select>'+btn('next','›','','aria-label="Next exercise"')+'</div>'
 const checks=e.history?'<div class="infobox"><span class="micro">REP history</span><div>'+esc(e.history)+'</div></div>':''
 return '<div class="inner">'+choice+'<div class="under">'+tiles(e,d.a,true)+'</div><div class="flex spread setinfo"><b>Set '+(d.b+1)+' of '+e.s.length+'</b><span>Target '+s[3]+' × '+s[4]+'</span><span>'+restFor(e)+' rest</span></div><div class="split">'+step(0,s[0],'Weight (lb)')+step(1,s[1],'Reps')+'</div>'+
 '<div class="under">'+btn(done?'advance':'complete',done?(hasOpen()?'Next incomplete set':'Review workout'):'Complete set '+(d.b+1)+'  ·  '+pair(s),'primary wide','id="rp-complete"')+'</div><div class="minor">'+(done?btn('uncheck','Uncheck set'):btn('rest','Start rest'))+(changed?btn('original','Use target'):'')+btn('edit',icon('pencil')+' Edit exercise')+'</div>'+
 ((e.cue||e.form)?'<div class="trainlabel">'+hint(e)+'</div><div class="cue">'+esc(e.form||'')+'</div>':'')+checks+
-'<div class="minor under">'+btn('addset','+ Add set','linky',e.s.length>=12?'disabled':'')+btn('remove','Remove set','linky warn',e.s.length<=1?'disabled':'')+'</div></div>'
+'<div class="minor under">'+btn('addset','+ Add set','linky',d.ex[d.a].s.length>=12?'disabled':'')+btn('remove','Remove set','linky warn',d.ex[d.a].s.length<=1?'disabled':'')+'</div></div>'
 }
 function editing(add){
 const e=d.ex[d.a]
@@ -117,6 +135,7 @@ const field=(name,id,value,type='text',attrs='')=>'<label class="field">'+name+'
 return '<div class="inner"><div class="sectionTitle">'+(add?'Add exercise':'Edit exercise')+'</div>'+field('Exercise name','name',add?'':e.n,'text','maxlength="48"')+
 (add?'<div class="split">'+field('Starting weight (lb)','weight',25,'number','inputmode="decimal"')+field('Reps per set','reps',12,'number','inputmode="numeric"')+'</div>':'')+
 '<div class="split">'+(add?field('Sets','sets',3,'number','inputmode="numeric"'):field('Weight step (lb)','step',e.i,'number','inputmode="decimal"'))+field('Rest (seconds)','rest',add?60:e.t,'number','inputmode="numeric"')+'</div>'+
+(!add?'<label class="flex pin"><input id="rp-pin" type="checkbox" '+(e.pin?'checked':'')+'> Keep all sets when time is short</label>':'')+
 '<div class="under split">'+btn('cancel','Cancel','secondary')+btn('commit',add?'Add exercise':'Apply edits','primary')+'</div>'+(!add&&d.ex.length>1?btn('delete','Delete exercise','linky warn wide'):'')+'</div>'
 }
 function report(){
@@ -128,8 +147,8 @@ return lines.join(String.fromCharCode(10))
 function log(){
 const done=finished(),wt=done.reduce((a,s)=>a+s[0]*s[1],0)
 return '<div class="inner"><div class="statrow meta"><div><b>'+done.length+'</b>Sets done</div><div><b>'+total(done)+'</b>Reps</div><div><b>'+wt.toLocaleString('en-US')+'</b>Lb lifted</div></div>'+
-(archive?'<div class="info under">Recorded in REP · '+esc(day)+'</div>':'')+
-d.ex.map((e,i)=>{const ls=e.s.filter(s=>s[2]);return '<div class="logline"><div><strong>'+esc(e.n)+'</strong><div class="meta">'+(ls.length?ls.map(pair).join('  /  '):'No completed sets')+'</div></div>'+(archive?ls.length+' sets':btn('open',ls.length+'/'+e.s.length+' ›','linky','data-i="'+i+'" aria-label="Review '+esc(e.n)+'"'))+'</div>'}).join('')+
+(archive?'<div class="info under">'+(demo?'Demo only':'Recorded in REP')+' · '+esc(day)+'</div>':'')+
+active().map(({idx:i,...e})=>{const ls=e.s.filter(s=>s[2]);return '<div class="logline"><div><strong>'+esc(e.n)+'</strong><div class="meta">'+(ls.length?ls.map(pair).join('  /  '):'No completed sets')+'</div></div>'+(archive?ls.length+' sets':btn('open',ls.length+'/'+e.s.length+' ›','linky','data-i="'+i+'" aria-label="Review '+esc(e.n)+'"'))+'</div>'}).join('')+
 (archive?(d.note?'<div class="cue">'+esc(d.note)+'</div>':''):'<label class="field">Session notes<textarea id="rp-notes" rows="2" maxlength="350" placeholder="Effort, range of motion, substitutions…">'+esc(d.note)+'</textarea></label>')+
 (done.length&&!archive?'<div class="under">'+btn('finish','Finish workout · '+done.length+' sets','primary wide')+'</div>':'')+
 (done.length?'<div class="rule"></div><div class="sectionTitle">Completed sets</div><div class="cue">Sets × reps × lb · Checked sets only.</div><textarea id="rp-out" aria-label="Completed workout" readonly rows="5">'+esc(report())+'</textarea><div class="under">'+btn('copy','Copy completed sets','secondary wide')+'</div><div class="cue" role="status" id="rp-copy"></div>':'<div class="under">'+btn('train','Start training','primary wide')+'</div>')+'</div>'
@@ -144,9 +163,13 @@ const t=mode==='delete'?'Delete '+esc(e.n)+' and all its sets?':mode==='remove'?
 return '<div class="inner"><div class="sectionTitle">'+t+'</div><div class="under split">'+btn('cancel','Cancel','secondary')+btn('confirm',mode==='short'?'Shorten':mode==='restore'?'Restore':'Remove','primary')+'</div></div>'
 }
 function render(){
+if(d.scenario && (![30,40,50].includes(d.scenario.minutes)||!Array.isArray(d.scenario.limits)||d.scenario.limits.length!==d.ex.length||
+  !d.scenario.limits.some(n=>n>0)||!d.scenario.limits.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=d.ex[i].s.length)))delete d.scenario
+if(visibleCounts(d)[d.a]<=d.b)choose(active()[0].idx)
 top()
 $('.navrow').hidden=archive
 $('.footer').hidden=archive
+$('#rp-scenarios').innerHTML=!archive&&['plan','train'].includes(mode)?scenarioBar():''
 if(archive){mode='review';$('#rp-clock').hidden=true}
 body.innerHTML=mode==='finish'?'<div class="inner"><div class="sectionTitle">Record '+finished().length+' checked sets?</div><p>'+esc(day)+' · '+esc(type)+' · '+(all().length-finished().length)+' unchecked sets excluded</p><div class="split">'+btn('review','Review','secondary')+btn('record','Confirm & log','primary')+'</div></div>':mode==='plan'?plan():mode==='train'?training():mode==='review'?log():mode==='backup'?backup():mode==='edit'||mode==='add'?editing(mode==='add'):confirmPanel()
 root.querySelectorAll('button').forEach(b=>b.classList.add('cursor-interaction'))
@@ -158,12 +181,12 @@ if(write)save()
 }
 function choose(i,j){
 d.a=i
-d.b=j===undefined?Math.max(0,d.ex[i].s.findIndex(s=>!s[2])):j
+d.b=j===undefined?Math.max(0,d.ex[i].s.slice(0,visibleCounts(d)[i]).findIndex(s=>!s[2])):j
 }
 function advance(){
 for(let z=0;z<d.ex.length;z++){
 const i=(d.a+z)%d.ex.length
-if(d.ex[i].s.some(s=>!s[2])){choose(i);return true}
+if(d.ex[i].s.slice(0,visibleCounts(d)[i]).some(s=>!s[2])){choose(i);return true}
 }
 return false
 }
@@ -195,7 +218,7 @@ const v=ev.target
 if(v.id==='rp-notes'){d.note=v.value;if($('#rp-out'))$('#rp-out').value=report();save();return}
 if(v.matches('.stepper input')){
 const num=v.valueAsNumber,k=Number(v.dataset.f)
-if(k?validR(num):validW(num)){msg();d.ex[d.a].s[d.b][k]=num;edited();save()}
+if(k?validR(num):validW(num)){msg();const old=d.ex[d.a].s[d.b][0];d.ex[d.a].s[d.b][k]=num;if(!k)mirrorSled(d,old);edited();top();scenarioPanel.innerHTML=scenarioBar();save()}
 }
 })
 event(body,'change',ev=>{
@@ -212,7 +235,7 @@ box.textContent=mode==='backup'?'Backup copied. Paste it into Notes.':'Copied.'
 }
 event(root,'click',ev=>{
 const u=ev.target.closest('button[data-act]')
-if(!u||u.disabled||locked)return
+if(!u||u.disabled||locked||sync.initial().conflict&&scenarioPanel.contains(u))return
 const act=u.dataset.act,e=d.ex[d.a],s=e.s[d.b],i=Number(u.dataset.i),j=Number(u.dataset.j)
 if(!['minus','plus','original','retry','remote','mine','copy-conflict'].includes(act)&&!canLeave())return
 msg()
@@ -228,23 +251,29 @@ case 'retry':sync.flush();sync.refresh();return
 case 'remote':sync.resolve(false);return
 case 'mine':if(window.confirm('Use the edits on this screen in place of REP’s newer draft?'))sync.resolve(true);return
 case 'record':record();return
+case 'budget':case 'refit':case 'full':{
+const mins=act==='refit'?d.scenario.minutes:act==='budget'?Number(u.dataset.m):0
+applyTime(d,mins);if(mode==='train'&&d.ex[d.a].s[d.b][2])advance()
+show(mode,true);return
+}
 case 'toggle':mark(i,j,false);return
 case 'open':choose(i);show('train',true);return
 case 'select':choose(i,j);show('train',true);return
-case 'next':case 'prev':choose((d.a+(act==='next'?1:-1)+d.ex.length)%d.ex.length);show('train',true);return
+case 'next':case 'prev':{
+const ids=active().map(e=>e.idx);choose(ids[(ids.indexOf(d.a)+(act==='next'?1:-1)+ids.length)%ids.length]);show('train',true);return}
 case 'train':if(s[2]&&hasOpen())advance();show('train');return
 case 'complete':case 'uncheck':mark(d.a,d.b,true);return
 case 'advance':show(advance()?'train':'review',true);return
 case 'plus':case 'minus':{
 const f=Number(u.dataset.f),n=+(s[f]+(act==='plus'?1:-1)*(f?1:e.i)).toFixed(2)
-s[f]=f?Math.min(999,Math.max(1,n)):Math.min(2000,Math.max(0,n));show('train',true);return
+const old=s[0];s[f]=f?Math.min(999,Math.max(1,n)):Math.min(2000,Math.max(0,n));if(!f)mirrorSled(d,old);show('train',true);return
 }
-case 'original':s[0]=s[3];s[1]=s[4];show('train',true);return
+case 'original':{const w=s[0];s[0]=s[3];s[1]=s[4];mirrorSled(d,w);show('train',true);return}
 
 case 'more':d.end=Math.max(Date.now(),d.end)+15000;clock();save();return
 case 'stop':d.end=0;clock();save();return
 case 'rest':d.end=Date.now()+e.t*1000;clock();save();return
-case 'addset':if(e.s.length<12){e.s.push([s[0],s[1],0,s[0],s[1]]);d.b=e.s.length-1;show('train',true)}return
+case 'addset':if(e.s.length<12){const count=visibleCounts(d)[d.a];e.s.splice(count,0,[s[0],s[1],0,s[0],s[1]]);if(d.scenario)d.scenario.limits[d.a]=count+1;e.pin=true;d.b=count;show('train',true)}return
 case 'add':if(d.ex.length>=12){msg('Limit of 12 exercises per session.');return}show('add');return
 case 'commit':{
 const n=$('#rp-name').value.trim(),t=fieldVal('rest')
@@ -253,24 +282,20 @@ if(mode==='edit'){
 const inc=fieldVal('step')
 if(!validW(inc)||inc<=0){msg('Enter a positive weight step.');return}
 if(n!==e.n){d.cuts=d.cuts.filter(c=>c.k!==e.k);e.k=-1;e.cue=e.form=e.history='';e.optionalLast=false}
-e.n=n;e.t=t;e.i=inc
+e.n=n;e.t=t;e.i=inc;e.pin=$('#rp-pin').checked;if(e.pin&&d.scenario)d.scenario.limits[d.a]=e.s.length
 }else{
 const w=fieldVal('weight'),r=fieldVal('reps'),ns=fieldVal('sets')
 if(!validW(w)||!validR(r)||!Number.isInteger(ns)||ns<1||ns>12){msg('Use 0–2,000 lb, 1–999 whole reps, and 1–12 sets.');return}
-d.ex.push({k:-1,n,t,i:5,s:Array.from({length:ns},()=>[w,r,0,w,r])});choose(d.ex.length-1)
+if(d.scenario)d.scenario.limits.push(ns);d.ex.push({k:-1,n,t,i:5,s:Array.from({length:ns},()=>[w,r,0,w,r])});choose(d.ex.length-1)
 }
 show('train',true);return
 }
 case 'cancel':show(mode==='add'||mode==='short'?'plan':mode==='restore'?'backup':'train');return
 case 'confirm':
-if(mode==='delete'&&d.ex.length>1){d.cuts=d.cuts.filter(c=>c.k!==e.k);d.ex.splice(d.a,1);choose(Math.min(d.a,d.ex.length-1));show('plan',true)}
-else if(mode==='remove'&&e.s.length>1){e.s.splice(d.b,1);choose(d.a,Math.min(d.b,e.s.length-1));show('train',true)}
-else if(mode==='short'){
-for(const x of d.ex.filter(shorten))d.cuts.push({k:x.k,s:x.s.pop()})
-d.b=Math.min(e.s.length-1,d.b);show('plan',true)}
+if(mode==='delete'&&d.ex.length>1){d.cuts=d.cuts.filter(c=>c.k!==e.k);d.ex.splice(d.a,1);delete d.scenario;choose(Math.min(d.a,d.ex.length-1));show('plan',true)}
+else if(mode==='remove'&&e.s.length>1){e.s.splice(d.b,1);delete d.scenario;choose(d.a,Math.min(d.b,e.s.length-1));show('train',true)}
 else if(mode==='restore'&&restore(pending)){pending=null;show('plan',true)}
 return
-case 'full':for(const c of d.cuts){const x=d.ex.find(q=>q.k===c.k);if(x&&x.s.length<12)x.s.push(c.s)}d.cuts=[];show('plan',true);return
 case 'copy':copy();return
 case 'restore':
 try{const incoming=JSON.parse($('#rp-in').value.trim());if(!acceptable(incoming))throw Error();pending=incoming;show('restore')}catch{msg('Use a complete backup from this session.')}return

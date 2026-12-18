@@ -1,3 +1,5 @@
+import {Icon} from "./ui/Kit.jsx";
+import Shell from "./ui/Shell.jsx";
 import { useState, useRef, useEffect, Fragment, lazy, Suspense } from "react";
 import { normalizeName, findLastMatch, compareSets } from "./compare.js";
 import { parseWorkoutText } from "./parse.js";
@@ -31,7 +33,7 @@ const BREATH_PROTOCOLS = [
   {
     key: "box", label: "Box Breathing", tagline: "Calm + focus reset",
     phases: [["Inhale", 4], ["Hold", 4], ["Exhale", 4], ["Hold", 4]],
-    defaultRounds: 15, color: "#ff4d00", // 15 × 16s = 4:00
+    defaultRounds: 15, color: "#4088ff", // 15 × 16s = 4:00
   },
   {
     key: "478", label: "4-7-8 Breath", tagline: "Wind-down · pre-nap",
@@ -88,14 +90,13 @@ function breathScaleTargets(phases) {
 }
 
 const WORKOUT_TYPES = ["run", "chest", "legs", "shoulders", "back", "biceps", "triceps", "vacation"];
-const ICON = { run: "⚡", chest: "💪", legs: "🦵", shoulders: "🏋️", back: "🔱", biceps: "💥", triceps: "⚙️", vacation: "🏖️" };
-
+const ICON = Object.fromEntries(WORKOUT_TYPES.map(k=>[k,<Icon name={k==="run"?"Footprints":k==="vacation"?"Moon":"Dumbbell"}/>]));
 function scoreColor(s) {
-  if (!s) return "#777";
+  if (!s) return "#9eaec9";
   const n = parseInt(s);
-  if (n >= 85) return "#3a9e4f";
-  if (n >= 70) return "#c49a1a";
-  return "#c0392b";
+  if (n >= 85) return "#43d9b1";
+  if (n >= 70) return "#e5ab4a";
+  return "#f07972";
 }
 function scoreLabel(s) {
   const n = parseInt(s);
@@ -108,28 +109,28 @@ function scoreLabel(s) {
 // ── Shared styles ──────────────────────────────────────────────────────────
 const g = {
   page:     { padding: "24px 16px 0" },
-  label:    { fontSize: 9, letterSpacing: 4, textTransform: "uppercase", color: "#888", marginBottom: 12, marginTop: 0, display: "block" },
-  card:     { background: "#1c1c1c", border: "1px solid #1e1e1e", borderRadius: 10, marginBottom: 10, overflow: "hidden" },
-  input:    { background: "#181818", border: "1px solid #252525", color: "#e8e0d5", padding: "10px 12px", borderRadius: 6, fontSize: 14, fontFamily: "'DM Mono', monospace", width: "100%", boxSizing: "border-box", outline: "none" },
-  numInput: { background: "#181818", border: "1px solid #252525", color: "#e8e0d5", padding: "9px 6px", borderRadius: 5, fontSize: 14, fontFamily: "'DM Mono', monospace", width: "100%", boxSizing: "border-box", textAlign: "center", outline: "none" },
-  primary:  { background: "#ff4d00", border: "none", color: "#fff", padding: "14px 20px", borderRadius: 8, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: 11, letterSpacing: 3, textTransform: "uppercase", width: "100%", marginBottom: 10, display: "block" },
-  ghost:    { background: "none", border: "1px solid #252525", color: "#666", padding: "7px 12px", borderRadius: 5, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
-  altBtn:   { background: "#191919", border: "1px solid #252525", color: "#bbb", padding: "9px 12px", borderRadius: 5, cursor: "pointer", fontSize: 11, fontFamily: "'DM Mono', monospace", display: "block", width: "100%", textAlign: "left", marginBottom: 6 },
-  badge:    { background: "#1e1e1e", color: "#888", fontSize: 9, letterSpacing: 2, textTransform: "uppercase", padding: "3px 8px", borderRadius: 3, border: "1px solid #252525" },
+  label:    { fontSize: 11, letterSpacing: 4, textTransform: "uppercase", color: "#afbed3", marginBottom: 12, marginTop: 0, display: "block" },
+  card:     { background: "#202e43", border: "1px solid #19263a", borderRadius: 10, marginBottom: 10, overflow: "hidden" },
+  input:    { background: "#142036", border: "1px solid #25334b", color: "#eff5ff", padding: "10px 12px", borderRadius: 6, fontSize: 14, fontFamily: "RepSans, system-ui, sans-serif", width: "100%", boxSizing: "border-box", outline: "none" },
+  numInput: { background: "#142036", border: "1px solid #25334b", color: "#eff5ff", padding: "9px 6px", borderRadius: 5, fontSize: 14, fontFamily: "RepSans, system-ui, sans-serif", width: "100%", boxSizing: "border-box", textAlign: "center", outline: "none" },
+  primary:  { background: "#4088ff", border: "none", color: "#fff", padding: "14px 20px", borderRadius: 8, cursor: "pointer", fontFamily: "RepSans, system-ui, sans-serif", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", width: "100%", marginBottom: 10, display: "block" },
+  ghost:    { background: "none", border: "1px solid #25334b", color: "#8ea3c0", padding: "7px 12px", borderRadius: 5, cursor: "pointer", fontFamily: "RepSans, system-ui, sans-serif", fontSize: 10, letterSpacing: 1, textTransform: "uppercase" },
+  altBtn:   { background: "#191919", border: "1px solid #25334b", color: "#bbb", padding: "9px 12px", borderRadius: 5, cursor: "pointer", fontSize: 11, fontFamily: "RepSans, system-ui, sans-serif", display: "block", width: "100%", textAlign: "left", marginBottom: 6 },
+  badge:    { background: "#19263a", color: "#afbed3", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", padding: "3px 8px", borderRadius: 3, border: "1px solid #25334b" },
 };
 
 // Badge styling per comparison status (see compareSets in compare.js)
 const CMP_STYLE = {
-  weight: { color: "#3a9e4f", label: "↑ WEIGHT PR" },
+  weight: { color: "#43d9b1", label: "↑ WEIGHT PR" },
   reps:   { color: "#3a8fc4", label: "↑ MORE REPS" },
   volume: { color: "#3a8fc4", label: "↑ VOLUME" },
-  tied:   { color: "#c49a1a", label: "= MATCHED" },
-  behind: { color: "#c0392b", label: "↓ BEHIND" },
-  new:    { color: "#888",    label: "NEW" },
+  tied:   { color: "#e5ab4a", label: "= MATCHED" },
+  behind: { color: "#f07972", label: "↓ BEHIND" },
+  new:    { color: "#afbed3",    label: "NEW" },
 };
 
-const Bar = ({ value, max, color = "#ff4d00" }) => (
-  <div style={{ height: 2, background: "#1e1e1e", borderRadius: 2, overflow: "hidden" }}>
+const Bar = ({ value, max, color = "#4088ff" }) => (
+  <div style={{ height: 2, background: "#19263a", borderRadius: 2, overflow: "hidden" }}>
     <div style={{ height: "100%", width: `${Math.min((value / max) * 100, 100)}%`, background: color, transition: "width 0.4s ease" }} />
   </div>
 );
@@ -154,23 +155,23 @@ function StretchTimer({ stretch, completed, onComplete }) {
   const circ = 2 * Math.PI * 26;
 
   return (
-    <div style={{ background: completed ? "#0b180b" : "#1c1c1c", border: `1px solid ${completed ? "#1a4020" : running ? "#ff4d00" : "#1e1e1e"}`, borderRadius: 10, padding: "14px 16px", display: "flex", alignItems: "center", gap: 14, transition: "all 0.3s" }}>
+    <div style={{ background: completed ? "#0f3039" : "#202e43", border: `1px solid ${completed ? "#0b433e" : running ? "#4088ff" : "#19263a"}`, borderRadius: 10, padding: "14px 16px", display: "flex", alignItems: "center", gap: 14, transition: "all 0.3s" }}>
       <div style={{ position: "relative", width: 58, height: 58, flexShrink: 0 }}>
         <svg width="58" height="58" style={{ transform: "rotate(-90deg)" }}>
-          <circle cx="29" cy="29" r="26" fill="none" stroke="#1e1e1e" strokeWidth="3.5" />
-          <circle cx="29" cy="29" r="26" fill="none" stroke={completed ? "#3a9e4f" : running ? "#ff4d00" : "#2a2a2a"} strokeWidth="3.5" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct / 100)} strokeLinecap="round" style={{ transition: "stroke-dashoffset 1s linear" }} />
+          <circle cx="29" cy="29" r="26" fill="none" stroke="#19263a" strokeWidth="3.5" />
+          <circle cx="29" cy="29" r="26" fill="none" stroke={completed ? "#43d9b1" : running ? "#4088ff" : "#314259"} strokeWidth="3.5" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct / 100)} strokeLinecap="round" style={{ transition: "stroke-dashoffset 1s linear" }} />
         </svg>
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: completed ? 18 : 10, color: completed ? "#3a9e4f" : running ? "#ff4d00" : "#888", fontFamily: "'DM Mono', monospace", fontWeight: 700 }}>
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: completed ? 18 : 10, color: completed ? "#43d9b1" : running ? "#4088ff" : "#afbed3", fontFamily: "RepSans, system-ui, sans-serif", fontWeight: 700 }}>
           {completed ? "✓" : `${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, "0")}`}
         </div>
       </div>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: completed ? "#3a9e4f" : "#ccc", marginBottom: 3, fontWeight: 600 }}>{stretch.label}</div>
-        <div style={{ fontSize: 10, color: "#777", marginBottom: 10 }}>{stretch.tip}</div>
+        <div style={{ fontSize: 12, letterSpacing: 1, textTransform: "uppercase", color: completed ? "#43d9b1" : "#ccc", marginBottom: 3, fontWeight: 600 }}>{stretch.label}</div>
+        <div style={{ fontSize: 10, color: "#9eaec9", marginBottom: 10 }}>{stretch.tip}</div>
         <div style={{ display: "flex", gap: 7 }}>
-          {!completed && <button onClick={() => setRunning(r => !r)} style={{ ...g.ghost, background: running ? "none" : "#ff4d00", borderColor: running ? "#252525" : "#ff4d00", color: running ? "#666" : "#fff", fontSize: 9, padding: "5px 12px" }}>{running ? "PAUSE" : timeLeft < stretch.duration ? "RESUME" : "START"}</button>}
-          {timeLeft < stretch.duration && !completed && <button onClick={reset} style={{ ...g.ghost, fontSize: 9, padding: "5px 10px" }}>↺</button>}
-          {!completed && <button onClick={onComplete} style={{ ...g.ghost, borderColor: "#1a4020", color: "#3a9e4f", fontSize: 9, padding: "5px 10px" }}>DONE</button>}
+          {!completed && <button onClick={() => setRunning(r => !r)} style={{ ...g.ghost, background: running ? "none" : "#4088ff", borderColor: running ? "#25334b" : "#4088ff", color: running ? "#8ea3c0" : "#fff", fontSize: 11, padding: "5px 12px" }}>{running ? "PAUSE" : timeLeft < stretch.duration ? "RESUME" : "START"}</button>}
+          {timeLeft < stretch.duration && !completed && <button onClick={reset} style={{ ...g.ghost, fontSize: 11, padding: "5px 10px" }}>↺</button>}
+          {!completed && <button onClick={onComplete} style={{ ...g.ghost, borderColor: "#0b433e", color: "#43d9b1", fontSize: 11, padding: "5px 10px" }}>DONE</button>}
         </div>
       </div>
     </div>
@@ -274,13 +275,13 @@ function BreathSession({ bankedSec, goalSec, onComplete }) {
             <button key={p.key} onClick={() => selectProto(p.key)} disabled={running}
               style={{
                 flex: 1, textAlign: "left", cursor: running ? "default" : "pointer",
-                background: sel ? "#1c1008" : "#181818",
-                border: `1px solid ${sel ? p.color : "#252525"}`,
-                borderRadius: 7, padding: "9px 11px", fontFamily: "'DM Mono', monospace",
+                background: sel ? "#102e5c" : "#142036",
+                border: `1px solid ${sel ? p.color : "#25334b"}`,
+                borderRadius: 7, padding: "9px 11px", fontFamily: "RepSans, system-ui, sans-serif",
                 opacity: running && !sel ? 0.4 : 1, transition: "all 0.2s",
               }}>
-              <div style={{ fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: sel ? p.color : "#aaa", fontWeight: 600, marginBottom: 3 }}>{p.label}</div>
-              <div style={{ fontSize: 8, color: "#777", letterSpacing: 1 }}>{p.tagline}</div>
+              <div style={{ fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: sel ? p.color : "#c0cfe6", fontWeight: 600, marginBottom: 3 }}>{p.label}</div>
+              <div style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1 }}>{p.tagline}</div>
             </button>
           );
         })}
@@ -289,13 +290,13 @@ function BreathSession({ bankedSec, goalSec, onComplete }) {
       {/* Daily goal progress */}
       <div style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-          <span style={{ fontSize: 8, letterSpacing: 2, color: "#888", textTransform: "uppercase" }}>Daily Goal · 4:00</span>
-          <span style={{ fontSize: 8, letterSpacing: 2, color: goalMet ? "#3a9e4f" : "#888", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>Daily Goal · 4:00</span>
+          <span style={{ fontSize: 11, letterSpacing: 1, color: goalMet ? "#43d9b1" : "#afbed3", textTransform: "uppercase" }}>
             {goalMet ? "✓ Goal met" : `${fmtMMSS(totalSec)} / ${fmtMMSS(goalSec)}`}
           </span>
         </div>
-        <div style={{ height: 3, background: "#1e1e1e", borderRadius: 3, overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${goalPct}%`, background: goalMet ? "#3a9e4f" : proto.color, borderRadius: 3, transition: "width 0.4s ease" }} />
+        <div style={{ height: 3, background: "#19263a", borderRadius: 3, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${goalPct}%`, background: goalMet ? "#43d9b1" : proto.color, borderRadius: 3, transition: "width 0.4s ease" }} />
         </div>
       </div>
 
@@ -304,7 +305,7 @@ function BreathSession({ bankedSec, goalSec, onComplete }) {
         <div style={{ position: "relative", width: orb, height: orb, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{
             position: "absolute", width: orb, height: orb, borderRadius: "50%",
-            border: "1px dashed #2a2a2a",
+            border: "1px dashed #314259",
           }} />
           <div style={{
             width: orb, height: orb, borderRadius: "50%", flexShrink: 0,
@@ -314,13 +315,13 @@ function BreathSession({ bankedSec, goalSec, onComplete }) {
             transition: `transform ${transDur}s ${isMove ? "ease-in-out" : "linear"}`,
             display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
           }}>
-            <div style={{ fontSize: 13, letterSpacing: 3, textTransform: "uppercase", color: proto.color, fontWeight: 700 }}>
+            <div style={{ fontSize: 13, letterSpacing: 1, textTransform: "uppercase", color: proto.color, fontWeight: 700 }}>
               {running ? phaseName : (goalMet ? "Done" : "Ready")}
             </div>
-            {running && <div style={{ fontSize: 24, fontWeight: 700, color: "#e8e0d5", marginTop: 2 }}>{secLeft}</div>}
+            {running && <div style={{ fontSize: 24, fontWeight: 700, color: "#eff5ff", marginTop: 2 }}>{secLeft}</div>}
           </div>
         </div>
-        <div style={{ fontSize: 9, letterSpacing: 2, color: "#777", textTransform: "uppercase", marginTop: 14 }}>
+        <div style={{ fontSize: 11, letterSpacing: 1, color: "#9eaec9", textTransform: "uppercase", marginTop: 14 }}>
           {running
             ? `Round ${round + 1} / ${rounds}`
             : goalMet
@@ -333,7 +334,7 @@ function BreathSession({ bankedSec, goalSec, onComplete }) {
       {!running ? (
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button onClick={() => setRounds(r => Math.max(2, r - 1))} style={{ ...g.ghost, padding: "9px 12px" }}>−</button>
-          <span style={{ flex: 1, textAlign: "center", fontSize: 9, letterSpacing: 2, color: "#888", textTransform: "uppercase" }}>{rounds} Rounds</span>
+          <span style={{ flex: 1, textAlign: "center", fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>{rounds} Rounds</span>
           <button onClick={() => setRounds(r => Math.min(20, r + 1))} style={{ ...g.ghost, padding: "9px 12px" }}>+</button>
           <button onClick={start} style={{ ...g.ghost, background: proto.color, borderColor: proto.color, color: "#fff", padding: "9px 18px", flex: 2 }}>
             {bankedSec > 0 ? "BREATHE MORE" : "BEGIN"}
@@ -498,7 +499,7 @@ Return only JSON, no explanation.`;
     reader.readAsDataURL(file);
   };
 
-  const statusColors = { listening: "#ff4d00", parsing: "#c49a1a", done: "#3a9e4f", error: "#c0392b" };
+  const statusColors = { listening: "#4088ff", parsing: "#e5ab4a", done: "#43d9b1", error: "#f07972" };
   const statusLabels = { listening: "● LISTENING…", parsing: "⟳ PARSING…", done: "✓ FIELDS FILLED", error: "✕ TRY AGAIN" };
 
   const modes = tab === "sleep"
@@ -511,7 +512,7 @@ Return only JSON, no explanation.`;
       <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
         {modes.map(m => (
           <button key={m} onClick={() => { setMode(m); setStatus(""); setTranscript(""); setTextInput(""); setImagePreview(null); }}
-            style={{ padding: "4px 10px", borderRadius: 4, border: `1px solid ${mode === m ? "#ff4d00" : "#252525"}`, background: mode === m ? "#1c1008" : "none", color: mode === m ? "#ff4d00" : "#888", fontSize: 8, letterSpacing: 2, textTransform: "uppercase", cursor: "pointer", fontFamily: "'DM Mono', monospace" }}>
+            style={{ padding: "4px 10px", borderRadius: 4, border: `1px solid ${mode === m ? "#4088ff" : "#25334b"}`, background: mode === m ? "#102e5c" : "none", color: mode === m ? "#4088ff" : "#afbed3", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer", fontFamily: "RepSans, system-ui, sans-serif" }}>
             {m === "voice" ? "🎙 VOICE" : m === "text" ? "✏ TYPE" : "📷 IMAGE"}
           </button>
         ))}
@@ -523,7 +524,7 @@ Return only JSON, no explanation.`;
             onClick={listening ? stopListening : startListening}
             style={{
               width: 44, height: 44, borderRadius: "50%", border: "none", cursor: "pointer",
-              background: listening ? "#ff4d00" : "#1a1a1a",
+              background: listening ? "#4088ff" : "#19263a",
               display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
               boxShadow: listening ? "0 0 0 6px rgba(255,77,0,0.15)" : "none",
               transition: "all 0.3s"
@@ -531,11 +532,11 @@ Return only JSON, no explanation.`;
             <span style={{ fontSize: 20 }}>{listening ? "⏹" : "🎙️"}</span>
           </button>
           <div style={{ flex: 1 }}>
-            {!status && <span style={{ fontSize: 9, letterSpacing: 3, color: "#888", textTransform: "uppercase" }}>Tap to dictate</span>}
-            {status && <span style={{ fontSize: 9, letterSpacing: 2, color: statusColors[status], textTransform: "uppercase" }}>{statusLabels[status]}</span>}
-            {transcript && <div style={{ fontSize: 10, color: "#666", marginTop: 4, lineHeight: 1.5 }}>"{transcript}"</div>}
+            {!status && <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>Tap to dictate</span>}
+            {status && <span style={{ fontSize: 11, letterSpacing: 1, color: statusColors[status], textTransform: "uppercase" }}>{statusLabels[status]}</span>}
+            {transcript && <div style={{ fontSize: 10, color: "#8ea3c0", marginTop: 4, lineHeight: 1.5 }}>"{transcript}"</div>}
           </div>
-          {status && <button onClick={() => { setStatus(""); setTranscript(""); }} style={{ ...g.ghost, fontSize: 9, padding: "4px 8px" }}>✕</button>}
+          {status && <button onClick={() => { setStatus(""); setTranscript(""); }} style={{ ...g.ghost, fontSize: 11, padding: "4px 8px" }}>✕</button>}
         </div>
       )}
 
@@ -556,11 +557,11 @@ Return only JSON, no explanation.`;
               onPointerDown={e => e.preventDefault()}
               onClick={() => { if (textInput.trim()) parseWithClaude(textInput.trim()); }}
               disabled={parsing || !textInput.trim()}
-              style={{ ...g.primary, padding: "9px 16px", fontSize: 9, letterSpacing: 2, flex: 1, opacity: textInput.trim() ? 1 : 0.4 }}>
+              style={{ ...g.primary, padding: "9px 16px", fontSize: 11, letterSpacing: 1, flex: 1, opacity: textInput.trim() ? 1 : 0.4 }}>
               {parsing ? "⟳ PARSING…" : "AUTO-FILL ✦"}
             </button>
-            {status && <span style={{ fontSize: 9, color: statusColors[status], letterSpacing: 1 }}>{statusLabels[status]}</span>}
-            {status && <button onClick={() => { setStatus(""); setTextInput(""); }} style={{ ...g.ghost, fontSize: 9, padding: "4px 8px" }}>✕</button>}
+            {status && <span style={{ fontSize: 11, color: statusColors[status], letterSpacing: 1 }}>{statusLabels[status]}</span>}
+            {status && <button onClick={() => { setStatus(""); setTextInput(""); }} style={{ ...g.ghost, fontSize: 11, padding: "4px 8px" }}>✕</button>}
           </div>
         </div>
       )}
@@ -570,29 +571,29 @@ Return only JSON, no explanation.`;
           <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleImageSelect} />
           {!imagePreview && !parsing && (
             <button onClick={() => fileInputRef.current?.click()}
-              style={{ ...g.card, width: "100%", padding: "24px 16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, cursor: "pointer", border: "1px dashed #252525", background: "#141414" }}>
+              style={{ ...g.card, width: "100%", padding: "24px 16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, cursor: "pointer", border: "1px dashed #25334b", background: "#101621" }}>
               <span style={{ fontSize: 28 }}>📷</span>
-              <span style={{ fontSize: 9, color: "#888", letterSpacing: 2, textTransform: "uppercase" }}>Tap to select Oura screenshot</span>
-              <span style={{ fontSize: 8, color: "#666" }}>Sleep summary, readiness, or full report</span>
+              <span style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase" }}>Tap to select Oura screenshot</span>
+              <span style={{ fontSize: 11, color: "#8ea3c0" }}>Sleep summary, readiness, or full report</span>
             </button>
           )}
           {imagePreview && (
             <div style={{ position: "relative", marginBottom: 8 }}>
               <img src={imagePreview} alt="Oura screenshot" style={{ width: "100%", borderRadius: 6, opacity: parsing ? 0.4 : 1 }} />
               {!parsing && <button onClick={() => { setImagePreview(null); setStatus(""); if (fileInputRef.current) fileInputRef.current.value = ""; }}
-                style={{ position: "absolute", top: 6, right: 6, background: "#141414", border: "1px solid #252525", color: "#888", borderRadius: 4, padding: "3px 7px", cursor: "pointer", fontSize: 10 }}>✕</button>}
+                style={{ position: "absolute", top: 6, right: 6, background: "#101621", border: "1px solid #25334b", color: "#afbed3", borderRadius: 4, padding: "3px 7px", cursor: "pointer", fontSize: 10 }}>✕</button>}
             </div>
           )}
           {parsing && (
-            <div style={{ textAlign: "center", padding: "12px 0", fontSize: 9, color: "#c49a1a", letterSpacing: 2 }}>⟳ READING IMAGE…</div>
+            <div style={{ textAlign: "center", padding: "12px 0", fontSize: 11, color: "#e5ab4a", letterSpacing: 1 }}>⟳ READING IMAGE…</div>
           )}
           {status === "done" && (
-            <div style={{ fontSize: 9, color: "#3a9e4f", letterSpacing: 1, textAlign: "center", marginTop: 6 }}>✓ FIELDS FILLED</div>
+            <div style={{ fontSize: 11, color: "#43d9b1", letterSpacing: 1, textAlign: "center", marginTop: 6 }}>✓ FIELDS FILLED</div>
           )}
           {status === "error" && (
             <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6 }}>
-              <span style={{ fontSize: 9, color: "#c0392b" }}>✕ Couldn't read image — try TYPE mode</span>
-              <button onClick={() => { setImagePreview(null); setStatus(""); }} style={{ ...g.ghost, fontSize: 9, padding: "3px 7px" }}>↺</button>
+              <span style={{ fontSize: 11, color: "#f07972" }}>✕ Couldn't read image — try TYPE mode</span>
+              <button onClick={() => { setImagePreview(null); setStatus(""); }} style={{ ...g.ghost, fontSize: 11, padding: "3px 7px" }}>↺</button>
             </div>
           )}
         </div>
@@ -619,35 +620,35 @@ function QuickFillBar({ onApply, vacationMode }) {
   };
 
   return (
-    <div style={{ background: "#0e0e0e", border: "1px solid #1a1a1a", borderRadius: 6, padding: "10px 10px", marginBottom: 12 }}>
-      <div style={{ fontSize: 8, letterSpacing: 3, color: "#888", textTransform: "uppercase", marginBottom: 8 }}>Quick Fill</div>
+    <div style={{ background: "#0b1526", border: "1px solid #19263a", borderRadius: 6, padding: "10px 10px", marginBottom: 12 }}>
+      <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 8 }}>Quick Fill</div>
       <div style={{ display: "grid", gridTemplateColumns: vacationMode ? "1fr 1fr auto" : "1fr 1fr 1fr auto", gap: 6, alignItems: "flex-end" }}>
         <div>
-          <div style={{ fontSize: 7, color: "#888", letterSpacing: 2, textTransform: "uppercase", marginBottom: 4 }}>Sets</div>
+          <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Sets</div>
           <input style={{ ...g.numInput, fontSize: 13 }} type="number" placeholder="4" min="1" max="20"
             value={sets} onChange={e => { setSets(e.target.value); setApplied(false); }}
             onBlur={e => setSets(e.target.value)} />
         </div>
         <div>
-          <div style={{ fontSize: 7, color: "#888", letterSpacing: 2, textTransform: "uppercase", marginBottom: 4 }}>Reps</div>
+          <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Reps</div>
           <input style={{ ...g.numInput, fontSize: 13 }} type="number" placeholder="8"
             value={reps} onChange={e => { setReps(e.target.value); setApplied(false); }}
             onBlur={e => setReps(e.target.value)} />
         </div>
         {!vacationMode && (
           <div>
-            <div style={{ fontSize: 7, color: "#888", letterSpacing: 2, textTransform: "uppercase", marginBottom: 4 }}>Lbs</div>
+            <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Lbs</div>
             <input style={{ ...g.numInput, fontSize: 13 }} type="number" placeholder="135"
               value={weight} onChange={e => { setWeight(e.target.value); setApplied(false); }}
               onBlur={e => setWeight(e.target.value)} />
           </div>
         )}
         <button onPointerDown={e => e.preventDefault()} onClick={apply} style={{
-          background: applied ? "#0b180b" : "#ff4d00",
-          border: applied ? "1px solid #1a4020" : "none",
-          color: applied ? "#3a9e4f" : "#fff",
+          background: applied ? "#0f3039" : "#4088ff",
+          border: applied ? "1px solid #0b433e" : "none",
+          color: applied ? "#43d9b1" : "#fff",
           padding: "0 10px", borderRadius: 5, cursor: "pointer",
-          fontFamily: "'DM Mono', monospace", fontSize: 9,
+          fontFamily: "RepSans, system-ui, sans-serif", fontSize: 11,
           height: 36, whiteSpace: "nowrap", transition: "all 0.2s"
         }}>
           {applied ? "✓" : "FILL"}
@@ -692,35 +693,35 @@ Cover, in flowing prose: (1) overall verdict vs the last ${modal.readoutCtx.body
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-      <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: "24px 20px", width: "100%", maxWidth: 380, maxHeight: "90vh", overflowY: "auto" }}>
-        <div style={{ fontSize: 10, letterSpacing: 3, color: "#ff4d00", textTransform: "uppercase", marginBottom: 4 }}>✓ {modal.type} Complete</div>
+      <div style={{ background: "#0c1423", border: "1px solid #19263a", borderRadius: 12, padding: "24px 20px", width: "100%", maxWidth: 380, maxHeight: "90vh", overflowY: "auto" }}>
+        <div style={{ fontSize: 10, letterSpacing: 1, color: "#4088ff", textTransform: "uppercase", marginBottom: 4 }}>✓ {modal.type} Complete</div>
         {modal.exResults?.length > 0 && (
           <div style={{ marginBottom: 16, marginTop: 16 }}>
             {modal.exResults.map((r, idx) => {
               const { color, label: icon } = CMP_STYLE[r.status] || CMP_STYLE.new;
               return (
-                <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: idx < modal.exResults.length - 1 ? "1px solid #1a1a1a" : "none" }}>
+                <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: idx < modal.exResults.length - 1 ? "1px solid #19263a" : "none" }}>
                   <div>
                     <div style={{ fontSize: 10, color: "#ccc" }}>{r.name}</div>
                     {(r.lastMaxW > 0 || r.lastMaxR > 0) && (
-                      <div style={{ fontSize: 8, color: "#777", marginTop: 2 }}>
+                      <div style={{ fontSize: 11, color: "#9eaec9", marginTop: 2 }}>
                         {r.lastMaxR}×{r.lastMaxW} → {r.todayMaxR}×{r.todayMaxW}
                         {r.vsDate && r.vsDate !== modal.lastDate && <span style={{ color: "#3a8fc4" }}> · vs {r.vsDate.replace(/\/\d{4}$/, "")}</span>}
                       </div>
                     )}
                   </div>
-                  <span style={{ fontSize: 7, fontWeight: 700, color, border: `1px solid ${color}`, borderRadius: 4, padding: "2px 6px", letterSpacing: 1 }}>{icon}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color, border: `1px solid ${color}`, borderRadius: 4, padding: "2px 6px", letterSpacing: 1 }}>{icon}</span>
                 </div>
               );
             })}
           </div>
         )}
         {modal.prs?.length > 0 && (
-          <div style={{ background: "#0a1a0a", border: "1px solid #1a4020", borderRadius: 8, padding: "10px 12px", marginBottom: 16 }}>
-            <div style={{ fontSize: 8, letterSpacing: 2, color: "#3a9e4f", textTransform: "uppercase", marginBottom: 8 }}>🏆 New PRs This Session</div>
+          <div style={{ background: "#10233d", border: "1px solid #0b433e", borderRadius: 8, padding: "10px 12px", marginBottom: 16 }}>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#43d9b1", textTransform: "uppercase", marginBottom: 8 }}>🏆 New PRs This Session</div>
             {modal.prs.map((pr, i) => (
               <div key={i} style={{ fontSize: 10, color: "#ccc", marginBottom: 4 }}>
-                {pr.name} — <span style={{ color: "#3a9e4f", fontWeight: 700 }}>{pr.weight} lbs</span> <span style={{ color: "#777" }}>prev {pr.prev}</span>
+                {pr.name} — <span style={{ color: "#43d9b1", fontWeight: 700 }}>{pr.weight} lbs</span> <span style={{ color: "#9eaec9" }}>prev {pr.prev}</span>
               </div>
             ))}
           </div>
@@ -728,17 +729,17 @@ Cover, in flowing prose: (1) overall verdict vs the last ${modal.readoutCtx.body
         {/* Coach readout */}
         {false && modal.readoutCtx && (
           <div style={{ background: "#0e0e14", border: "1px solid #22222e", borderRadius: 8, padding: "12px 14px", marginBottom: 14 }}>
-            <div style={{ fontSize: 8, letterSpacing: 2, color: "#8a8ac4", textTransform: "uppercase", marginBottom: 8 }}>⚡ Coach Readout</div>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#8a8ac4", textTransform: "uppercase", marginBottom: 8 }}>⚡ Coach Readout</div>
             {readoutState === "loading" && (
-              <div style={{ fontSize: 10, color: "#777", letterSpacing: 1 }}>⟳ Analyzing session vs history & recovery…</div>
+              <div style={{ fontSize: 10, color: "#9eaec9", letterSpacing: 1 }}>⟳ Analyzing session vs history & recovery…</div>
             )}
             {readoutState === "done" && (
               <div style={{ fontSize: 11, color: "#bbb", lineHeight: 1.8 }}>{readout}</div>
             )}
             {readoutState === "error" && (
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: 10, color: "#c0392b" }}>✕ Couldn't generate readout</span>
-                <button onClick={fetchReadout} style={{ ...g.ghost, fontSize: 8, padding: "4px 10px" }}>↺ RETRY</button>
+                <span style={{ fontSize: 10, color: "#f07972" }}>✕ Couldn't generate readout</span>
+                <button onClick={fetchReadout} style={{ ...g.ghost, fontSize: 11, padding: "4px 10px" }}>↺ RETRY</button>
               </div>
             )}
           </div>
@@ -1113,14 +1114,14 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
   if (mode === "pick") return (
     <div style={g.page}>
       {showDraftBanner && pendingDraft && (
-        <div style={{ background: "#0d1f0d", border: "1px solid #1a4020", borderRadius: 8, padding: "12px 14px", marginBottom: 16 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: "#3a9e4f", textTransform: "uppercase", marginBottom: 6 }}>◉ Unsaved Workout Found</div>
-          <div style={{ fontSize: 11, color: "#888", marginBottom: 10 }}>
+        <div style={{ background: "#0d1f0d", border: "1px solid #0b433e", borderRadius: 8, padding: "12px 14px", marginBottom: 16 }}>
+          <div style={{ fontSize: 11, letterSpacing: 1, color: "#43d9b1", textTransform: "uppercase", marginBottom: 6 }}>◉ Unsaved Workout Found</div>
+          <div style={{ fontSize: 11, color: "#afbed3", marginBottom: 10 }}>
             {pendingDraft.workoutType} · {pendingDraft.exercises?.reduce((a, e) => a + e.sets.filter(s => s.reps || s.weight).length, 0)} sets logged · {new Date(pendingDraft.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={restoreDraft} style={{ ...g.primary, flex: 2, padding: "9px 0", fontSize: 9 }}>↺ RESTORE</button>
-            <button onClick={discardDraft} style={{ ...g.ghost, flex: 1, padding: "9px 0", fontSize: 9, color: "#888" }}>DISCARD</button>
+            <button onClick={restoreDraft} style={{ ...g.primary, flex: 2, padding: "9px 0", fontSize: 11 }}>↺ RESTORE</button>
+            <button onClick={discardDraft} style={{ ...g.ghost, flex: 1, padding: "9px 0", fontSize: 11, color: "#afbed3" }}>DISCARD</button>
           </div>
         </div>
       )}
@@ -1131,13 +1132,13 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 28 }}>
         {WORKOUT_TYPES.map(t => (
           <button key={t} onClick={() => startWorkout(t)} style={{
-            background: "#1c1c1c", border: "1px solid #1e1e1e", color: "#e8e0d5", padding: "20px 10px",
-            borderRadius: 10, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: 10,
-            letterSpacing: 3, textTransform: "uppercase", display: "flex", flexDirection: "column",
+            background: "#202e43", border: "1px solid #19263a", color: "#eff5ff", padding: "20px 10px",
+            borderRadius: 10, cursor: "pointer", fontFamily: "RepSans, system-ui, sans-serif", fontSize: 10,
+            letterSpacing: 1, textTransform: "uppercase", display: "flex", flexDirection: "column",
             alignItems: "center", gap: 9, transition: "all 0.15s"
           }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "#ff4d00"; e.currentTarget.style.background = "#1c1008"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "#1e1e1e"; e.currentTarget.style.background = "#1c1c1c"; }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = "#4088ff"; e.currentTarget.style.background = "#102e5c"; }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = "#19263a"; e.currentTarget.style.background = "#202e43"; }}
           >
             <span style={{ fontSize: 26 }}>{ICON[t]}</span>
             {t}
@@ -1150,12 +1151,12 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
           <span style={g.label}>Recent</span>
           {history.slice(0, 4).map(h => (
             <div key={h.id} style={{ ...g.card, padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 13 }}>{ICON[h.type]} <span style={{ fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: "#888", marginLeft: 6 }}>{h.type}</span></span>
+              <span style={{ fontSize: 13 }}>{ICON[h.type]} <span style={{ fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3", marginLeft: 6 }}>{h.type}</span></span>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={g.badge}>{h.date}</span>
-                {h.exercises && <span style={{ fontSize: 10, color: "#888" }}>{h.exercises.reduce((a, e) => a + e.sets.filter(s => s.reps || s.weight).length, 0)} sets</span>}
-                {h.type === "run" && h.runData?.distance && <span style={{ fontSize: 10, color: "#888" }}>{h.runData.distance} mi</span>}
-                <button onClick={() => deleteWorkout(h.id)} style={{ background: "none", border: "1px solid #252525", color: "#888", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "'DM Mono', monospace" }}>✕</button>
+                {h.exercises && <span style={{ fontSize: 10, color: "#afbed3" }}>{h.exercises.reduce((a, e) => a + e.sets.filter(s => s.reps || s.weight).length, 0)} sets</span>}
+                {h.type === "run" && h.runData?.distance && <span style={{ fontSize: 10, color: "#afbed3" }}>{h.runData.distance} mi</span>}
+                <button onClick={() => deleteWorkout(h.id)} style={{ background: "none", border: "1px solid #25334b", color: "#afbed3", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "RepSans, system-ui, sans-serif" }}>✕</button>
               </div>
             </div>
           ))}
@@ -1178,31 +1179,31 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
             <button onClick={() => setMode("pick")} style={{ ...g.ghost, padding: "6px 10px", fontSize: 11 }}>←</button>
             <span style={{ fontSize: 16 }}>⚡</span>
-            <span style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#888" }}>RUN</span>
+            <span style={{ fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3" }}>RUN</span>
             {lastSession && <span style={g.badge}>{lastSession.date}</span>}
           </div>
 
           {!lastSession ? (
             <div style={{ ...g.card, padding: "20px", textAlign: "center", marginBottom: 14 }}>
-              <div style={{ fontSize: 11, color: "#888" }}>No previous run logged.</div>
-              <div style={{ fontSize: 10, color: "#666", marginTop: 4 }}>This is your baseline — aim for 4 miles.</div>
+              <div style={{ fontSize: 11, color: "#afbed3" }}>No previous run logged.</div>
+              <div style={{ fontSize: 10, color: "#8ea3c0", marginTop: 4 }}>This is your baseline — aim for 4 miles.</div>
             </div>
           ) : (
             <div style={{ ...g.card, overflow: "hidden", marginBottom: 14 }}>
-              <div style={{ background: "#181818", padding: "10px 14px", borderBottom: "1px solid #252525" }}>
-                <div style={{ fontSize: 8, letterSpacing: 3, color: "#ff4d00", textTransform: "uppercase" }}>Last Run · {lastSession.date}</div>
+              <div style={{ background: "#142036", padding: "10px 14px", borderBottom: "1px solid #25334b" }}>
+                <div style={{ fontSize: 11, letterSpacing: 1, color: "#4088ff", textTransform: "uppercase" }}>Last Run · {lastSession.date}</div>
               </div>
               <div style={{ padding: "16px 14px" }}>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
                   <div>
-                    <div style={{ fontSize: 7, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>Distance</div>
-                    <div style={{ fontSize: 24, fontWeight: 700, color: "#e8e0d5", fontFamily: "'DM Mono', monospace" }}>
-                      {lr?.distance || "—"}<span style={{ fontSize: 11, color: "#666", marginLeft: 4 }}>mi</span>
+                    <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 4 }}>Distance</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: "#eff5ff", fontFamily: "RepSans, system-ui, sans-serif" }}>
+                      {lr?.distance || "—"}<span style={{ fontSize: 11, color: "#8ea3c0", marginLeft: 4 }}>mi</span>
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 7, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>Duration</div>
-                    <div style={{ fontSize: 24, fontWeight: 700, color: "#e8e0d5", fontFamily: "'DM Mono', monospace" }}>
+                    <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 4 }}>Duration</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: "#eff5ff", fontFamily: "RepSans, system-ui, sans-serif" }}>
                       {lr?.duration || "—"}
                     </div>
                   </div>
@@ -1214,22 +1215,22 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
                     ["HR", lr?.heartRate, "bpm"],
                     ["Max Spd", lr?.maxSpeed, "mph"],
                   ].map(([label, val, unit]) => (
-                    <div key={label} style={{ background: "#181818", border: "1px solid #1a1a1a", borderRadius: 5, padding: "8px 6px", textAlign: "center" }}>
-                      <div style={{ fontSize: 7, letterSpacing: 1, color: "#888", textTransform: "uppercase", marginBottom: 3 }}>{label}</div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: val ? "#e8e0d5" : "#666", fontFamily: "'DM Mono', monospace" }}>{val || "—"}</div>
-                      <div style={{ fontSize: 7, color: "#777", marginTop: 2 }}>{unit}</div>
+                    <div key={label} style={{ background: "#142036", border: "1px solid #19263a", borderRadius: 5, padding: "8px 6px", textAlign: "center" }}>
+                      <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 3 }}>{label}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: val ? "#eff5ff" : "#8ea3c0", fontFamily: "RepSans, system-ui, sans-serif" }}>{val || "—"}</div>
+                      <div style={{ fontSize: 11, color: "#9eaec9", marginTop: 2 }}>{unit}</div>
                     </div>
                   ))}
                 </div>
 
                 {(lr?.location || lr?.feel || lr?.stopReason) && (
-                  <div style={{ fontSize: 9, color: "#666", marginBottom: lr?.notes ? 8 : 0, lineHeight: 1.7 }}>
+                  <div style={{ fontSize: 11, color: "#8ea3c0", marginBottom: lr?.notes ? 8 : 0, lineHeight: 1.7 }}>
                     {[lr.location, lr.feel, lr.stopReason && `stopped: ${lr.stopReason}`].filter(Boolean).join(" · ")}
                   </div>
                 )}
 
                 {lr?.notes && (
-                  <div style={{ fontSize: 10, color: "#666", fontStyle: "italic", lineHeight: 1.6, paddingTop: 8, borderTop: "1px solid #1c1c1c" }}>
+                  <div style={{ fontSize: 10, color: "#8ea3c0", fontStyle: "italic", lineHeight: 1.6, paddingTop: 8, borderTop: "1px solid #202e43" }}>
                     "{lr.notes}"
                   </div>
                 )}
@@ -1237,31 +1238,31 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
             </div>
           )}
 
-          <div style={{ ...g.card, background: "#0a1a0a", border: "1px solid #1a3a1a", padding: "14px 16px", marginBottom: 14 }}>
-            <div style={{ fontSize: 8, letterSpacing: 3, color: "#3a9e4f", textTransform: "uppercase", marginBottom: 10 }}>◈ Today's Targets</div>
+          <div style={{ ...g.card, background: "#10233d", border: "1px solid #083e37", padding: "14px 16px", marginBottom: 14 }}>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#43d9b1", textTransform: "uppercase", marginBottom: 10 }}>◈ Today's Targets</div>
             <div style={{ display: "grid", gridTemplateColumns: goalPace ? "1fr 1fr" : "1fr", gap: 10 }}>
               <div>
-                <div style={{ fontSize: 7, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>Distance</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#3a9e4f", fontFamily: "'DM Mono', monospace" }}>
-                  {goalDist}<span style={{ fontSize: 10, color: "#3a9e4f", marginLeft: 3 }}>mi</span>
+                <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 4 }}>Distance</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#43d9b1", fontFamily: "RepSans, system-ui, sans-serif" }}>
+                  {goalDist}<span style={{ fontSize: 10, color: "#43d9b1", marginLeft: 3 }}>mi</span>
                 </div>
-                <div style={{ fontSize: 8, color: "#888", marginTop: 3 }}>
+                <div style={{ fontSize: 11, color: "#afbed3", marginTop: 3 }}>
                   {lastDist > 0 && goalDist > lastDist ? `+${(goalDist - lastDist).toFixed(2)} vs last` : "baseline target"}
                 </div>
               </div>
               {goalPace && (
                 <div>
-                  <div style={{ fontSize: 7, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>Pace</div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: "#3a9e4f", fontFamily: "'DM Mono', monospace" }}>
-                    {goalPace}<span style={{ fontSize: 10, color: "#3a9e4f", marginLeft: 3 }}>/mi</span>
+                  <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 4 }}>Pace</div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: "#43d9b1", fontFamily: "RepSans, system-ui, sans-serif" }}>
+                    {goalPace}<span style={{ fontSize: 10, color: "#43d9b1", marginLeft: 3 }}>/mi</span>
                   </div>
-                  <div style={{ fontSize: 8, color: "#888", marginTop: 3 }}>−5s vs last</div>
+                  <div style={{ fontSize: 11, color: "#afbed3", marginTop: 3 }}>−5s vs last</div>
                 </div>
               )}
             </div>
           </div>
 
-          <button onClick={launchWorkout} style={{ ...g.primary, fontSize: 11, letterSpacing: 3 }}>
+          <button onClick={launchWorkout} style={{ ...g.primary, fontSize: 11, letterSpacing: 1 }}>
             START RUN →
           </button>
         </div>
@@ -1273,26 +1274,26 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
           <button onClick={() => setMode("pick")} style={{ ...g.ghost, padding: "6px 10px", fontSize: 11 }}>←</button>
           <span style={{ fontSize: 16 }}>{ICON[workoutType]}</span>
-          <span style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#888" }}>{workoutType}</span>
+          <span style={{ fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3" }}>{workoutType}</span>
           {lastSession && <span style={g.badge}>{lastSession.date}</span>}
         </div>
 
         {workoutType === "vacation" && (
-          <div style={{ background: "#0d1a0d", border: "1px solid #1a3a1a", borderRadius: 8, padding: "10px 14px", marginBottom: 14 }}>
-            <div style={{ fontSize: 9, color: "#3a9e4f", letterSpacing: 2, textTransform: "uppercase", marginBottom: 4 }}>🏖️ Vacation Mode</div>
-            <div style={{ fontSize: 10, color: "#888", lineHeight: 1.6 }}>Bodyweight only — no equipment needed. Track reps to maintain your streak and comeback strong.</div>
+          <div style={{ background: "#0d1a0d", border: "1px solid #083e37", borderRadius: 8, padding: "10px 14px", marginBottom: 14 }}>
+            <div style={{ fontSize: 11, color: "#43d9b1", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>🏖️ Vacation Mode</div>
+            <div style={{ fontSize: 10, color: "#afbed3", lineHeight: 1.6 }}>Bodyweight only — no equipment needed. Track reps to maintain your streak and comeback strong.</div>
           </div>
         )}
 
         {!lastSession ? (
           <div style={{ ...g.card, padding: "20px", textAlign: "center", marginBottom: 16 }}>
-            <div style={{ fontSize: 11, color: "#888" }}>No previous {workoutType} session found.</div>
-            <div style={{ fontSize: 10, color: "#666", marginTop: 4 }}>This will be your baseline.</div>
+            <div style={{ fontSize: 11, color: "#afbed3" }}>No previous {workoutType} session found.</div>
+            <div style={{ fontSize: 10, color: "#8ea3c0", marginTop: 4 }}>This will be your baseline.</div>
           </div>
         ) : (
           <div style={{ ...g.card, overflow: "hidden", marginBottom: 16 }}>
-            <div style={{ background: "#181818", padding: "10px 14px", borderBottom: "1px solid #252525" }}>
-              <div style={{ fontSize: 8, letterSpacing: 3, color: "#ff4d00", textTransform: "uppercase" }}>Last Session · {lastSession.date}</div>
+            <div style={{ background: "#142036", padding: "10px 14px", borderBottom: "1px solid #25334b" }}>
+              <div style={{ fontSize: 11, letterSpacing: 1, color: "#4088ff", textTransform: "uppercase" }}>Last Session · {lastSession.date}</div>
             </div>
             <div style={{ padding: "12px 14px" }}>
               {lastExercises.map((ex, i) => {
@@ -1300,25 +1301,25 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
                 if (!filled.length) return null;
                 const vol = filled.reduce((a, s) => a + (parseFloat(s.weight)||0) * (parseFloat(s.reps)||0), 0);
                 return (
-                  <div key={i} style={{ paddingBottom: 10, marginBottom: 10, borderBottom: i < lastExercises.length - 1 ? "1px solid #1e1e1e" : "none" }}>
+                  <div key={i} style={{ paddingBottom: 10, marginBottom: 10, borderBottom: i < lastExercises.length - 1 ? "1px solid #19263a" : "none" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                      <div style={{ fontSize: 11, color: "#e8e0d5", fontWeight: 700 }}>{ex.name}</div>
-                      <div style={{ fontSize: 9, color: "#ff4d00", fontFamily: "'DM Mono', monospace" }}>{Math.round(vol).toLocaleString()} lbs</div>
+                      <div style={{ fontSize: 11, color: "#eff5ff", fontWeight: 700 }}>{ex.name}</div>
+                      <div style={{ fontSize: 11, color: "#4088ff", fontFamily: "RepSans, system-ui, sans-serif" }}>{Math.round(vol).toLocaleString()} lbs</div>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(70px, 1fr))", gap: 4 }}>
                       {filled.map((s, j) => (
-                        <div key={j} style={{ background: "#181818", border: "1px solid #252525", borderRadius: 4, padding: "5px 6px", textAlign: "center" }}>
-                          <div style={{ fontSize: 11, color: "#e8e0d5", fontWeight: 600, fontFamily: "'DM Mono', monospace" }}>{s.reps || "—"}</div>
-                          <div style={{ fontSize: 9, color: "#888" }}>{s.weight ? `${s.weight}lb` : "bw"}</div>
+                        <div key={j} style={{ background: "#142036", border: "1px solid #25334b", borderRadius: 4, padding: "5px 6px", textAlign: "center" }}>
+                          <div style={{ fontSize: 11, color: "#eff5ff", fontWeight: 600, fontFamily: "RepSans, system-ui, sans-serif" }}>{s.reps || "—"}</div>
+                          <div style={{ fontSize: 11, color: "#afbed3" }}>{s.weight ? `${s.weight}lb` : "bw"}</div>
                         </div>
                       ))}
                     </div>
                   </div>
                 );
               })}
-              <div style={{ borderTop: "1px solid #252525", paddingTop: 8, marginTop: 4, display: "flex", justifyContent: "space-between" }}>
-                <span style={{ fontSize: 9, color: "#777" }}>Total Volume</span>
-                <span style={{ fontSize: 11, color: "#e8e0d5", fontWeight: 700, fontFamily: "'DM Mono', monospace" }}>
+              <div style={{ borderTop: "1px solid #25334b", paddingTop: 8, marginTop: 4, display: "flex", justifyContent: "space-between" }}>
+                <span style={{ fontSize: 11, color: "#9eaec9" }}>Total Volume</span>
+                <span style={{ fontSize: 11, color: "#eff5ff", fontWeight: 700, fontFamily: "RepSans, system-ui, sans-serif" }}>
                   {Math.round(lastExercises.reduce((a, ex) => a + ex.sets.filter(s => s.reps || s.weight).reduce((b, s) => b + (parseFloat(s.weight)||0) * (parseFloat(s.reps)||0), 0), 0)).toLocaleString()} lbs
                 </span>
               </div>
@@ -1326,7 +1327,7 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
           </div>
         )}
 
-        <button onClick={launchWorkout} style={{ ...g.primary, fontSize: 11, letterSpacing: 3 }}>
+        <button onClick={launchWorkout} style={{ ...g.primary, fontSize: 11, letterSpacing: 1 }}>
           START {workoutType.toUpperCase()} →
         </button>
       </div>
@@ -1362,36 +1363,36 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
         <div style={{ display: "flex", alignItems: "center", gap: 12, rowGap: 8, marginBottom: 20, flexWrap: "wrap" }}>
           <button onClick={() => setMode("pick")} style={{ ...g.ghost, padding: "6px 10px", fontSize: 11 }}>←</button>
           <span style={{ fontSize: 16 }}>{ICON[workoutType]}</span>
-          <span style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#888" }}>{workoutType}</span>
+          <span style={{ fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3" }}>{workoutType}</span>
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
             <input type="date" value={workoutDate} onChange={e => setWorkoutDate(e.target.value)}
-              style={{ background: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#1a0d00" : "#1c1c1c", border: `1px solid ${workoutDate !== new Date().toLocaleDateString("en-CA") ? "#ff4d00" : "#252525"}`, color: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#ff4d00" : "#666", borderRadius: 5, padding: "4px 6px", fontSize: 10, fontFamily: "'DM Mono', monospace", cursor: "pointer" }} />
-            <span style={{ fontSize: 11, color: totalSets >= 20 ? "#ff4d00" : "#fff", letterSpacing: 2, fontWeight: 700 }}>{totalSets}/20</span>
+              style={{ background: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#1a0d00" : "#202e43", border: `1px solid ${workoutDate !== new Date().toLocaleDateString("en-CA") ? "#4088ff" : "#25334b"}`, color: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#4088ff" : "#8ea3c0", borderRadius: 5, padding: "4px 6px", fontSize: 10, fontFamily: "RepSans, system-ui, sans-serif", cursor: "pointer" }} />
+            <span style={{ fontSize: 11, color: totalSets >= 20 ? "#4088ff" : "#fff", letterSpacing: 1, fontWeight: 700 }}>{totalSets}/20</span>
             <div style={{ width: 60 }}><Bar value={totalSets} max={20} /></div>
-            <span style={{ fontSize: 7, color: "#2a4a2a", letterSpacing: 1 }}>● AUTO</span>
+            <span style={{ fontSize: 11, color: "#2a4a2a", letterSpacing: 1 }}>● AUTO</span>
           </div>
         </div>
 
         {/* Time economics: alarm -> gym -> final set + sauna */}
         <div style={{ ...g.card, padding: "12px 14px", marginBottom: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <span style={{ fontSize: 8, letterSpacing: 2, color: "#888", textTransform: "uppercase" }}>⏱ Time Economics</span>
+            <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>⏱ Time Economics</span>
             <button onClick={() => setTiming(t => ({ ...t, sauna: !t.sauna }))}
-              style={{ padding: "4px 10px", borderRadius: 5, border: `1px solid ${timing.sauna ? "#1a4020" : "#252525"}`, background: timing.sauna ? "#0b180b" : "none", color: timing.sauna ? "#3a9e4f" : "#888", fontSize: 8, letterSpacing: 2, cursor: "pointer", fontFamily: "'DM Mono', monospace" }}>
+              style={{ padding: "4px 10px", borderRadius: 5, border: `1px solid ${timing.sauna ? "#0b433e" : "#25334b"}`, background: timing.sauna ? "#0f3039" : "none", color: timing.sauna ? "#43d9b1" : "#afbed3", fontSize: 11, letterSpacing: 1, cursor: "pointer", fontFamily: "RepSans, system-ui, sans-serif" }}>
               {timing.sauna ? "✓ SAUNA" : "SAUNA?"}
             </button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
             {[["alarm", "Alarm set"], ["gymArrival", "At gym"], ["workoutEnd", "Final set"]].map(([f, lbl]) => (
               <div key={f}>
-                <div style={{ fontSize: 7, color: "#888", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>{lbl}</div>
+                <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>{lbl}</div>
                 <input type="time" value={timing[f]} onChange={e => setTiming(t => ({ ...t, [f]: e.target.value }))}
                   style={{ ...g.numInput, fontSize: 11, padding: "8px 2px", colorScheme: "dark" }} />
               </div>
             ))}
           </div>
           {(minutesBetween(timing.alarm, timing.gymArrival) != null || minutesBetween(timing.gymArrival, timing.workoutEnd) != null) && (
-            <div style={{ fontSize: 9, color: "#3a8fc4", letterSpacing: 1, marginTop: 8 }}>
+            <div style={{ fontSize: 11, color: "#3a8fc4", letterSpacing: 1, marginTop: 8 }}>
               {minutesBetween(timing.alarm, timing.gymArrival) != null && `alarm → gym ${minutesBetween(timing.alarm, timing.gymArrival)}m`}
               {minutesBetween(timing.alarm, timing.gymArrival) != null && minutesBetween(timing.gymArrival, timing.workoutEnd) != null && " · "}
               {minutesBetween(timing.gymArrival, timing.workoutEnd) != null && `gym → final set ${minutesBetween(timing.gymArrival, timing.workoutEnd)}m`}
@@ -1403,7 +1404,7 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
             if (!wake) return null;
             const delta = minutesBetween(timing.alarm, wake);
             return (
-              <div style={{ fontSize: 9, color: "#777", letterSpacing: 1, marginTop: 6 }}>
+              <div style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1, marginTop: 6 }}>
                 ⌚ Oura detected wake {wake}{timing.alarm && delta != null ? ` · ${delta >= 0 ? `${delta}m after alarm` : `${-delta}m before alarm`}` : ""}
               </div>
             );
@@ -1431,17 +1432,17 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
 
         {exercises.map((ex, i) => (
           <div key={i} style={g.card}>
-            <div style={{ background: "#191919", padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1e1e1e" }}>
+            <div style={{ background: "#191919", padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #19263a" }}>
               <input style={{ ...g.input, padding: "4px 0", background: "none", border: "none", fontSize: 12, fontWeight: 700, letterSpacing: 1, flex: 1, color: "#ddd" }}
                 value={ex.name} onChange={e => updateName(i, e.target.value)} placeholder="Exercise…" />
               <div style={{ display: "flex", gap: 6, marginLeft: 10 }}>
-                <button style={{ ...g.ghost, padding: "3px 8px", fontSize: 9 }} onClick={() => setShowAlts(showAlts === i ? null : i)}>SWAP</button>
-                <button style={{ ...g.ghost, padding: "3px 8px", fontSize: 9, color: "#888" }} onClick={() => removeExercise(i)}>✕</button>
+                <button style={{ ...g.ghost, padding: "3px 8px", fontSize: 11 }} onClick={() => setShowAlts(showAlts === i ? null : i)}>SWAP</button>
+                <button style={{ ...g.ghost, padding: "3px 8px", fontSize: 11, color: "#afbed3" }} onClick={() => removeExercise(i)}>✕</button>
               </div>
             </div>
 
             {showAlts === i && (
-              <div style={{ padding: "12px 14px", background: "#0e0e0e", borderBottom: "1px solid #1e1e1e" }}>
+              <div style={{ padding: "12px 14px", background: "#0b1526", borderBottom: "1px solid #19263a" }}>
                 <span style={{ ...g.label, marginBottom: 8 }}>Alternatives</span>
                 {db.alternatives.map(a => <button key={a} style={g.altBtn} onClick={() => replaceWithAlt(i, a)}>+ {a}</button>)}
               </div>
@@ -1463,35 +1464,35 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
                 const improved = currentVol > 0 && currentVol > last.totalVol;
                 return (
                   <div style={{ marginBottom: 10, padding: "7px 10px", background: "#07101a", borderRadius: 5, border: "1px solid #0d2a3d", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: 9, color: "#3a8fc4", letterSpacing: 1 }}>
+                    <span style={{ fontSize: 11, color: "#3a8fc4", letterSpacing: 1 }}>
                       LAST · {last.sets}×{last.reps} @ {last.weight} lbs
                       <span style={{ color: "#1e5a7a", marginLeft: 6 }}>{last.date}</span>
                     </span>
-                    {improved && <span style={{ fontSize: 11, color: "#3a9e4f", fontWeight: 700 }}>↑</span>}
+                    {improved && <span style={{ fontSize: 11, color: "#43d9b1", fontWeight: 700 }}>↑</span>}
                   </div>
                 );
               })()}
               <div style={{ display: "grid", gridTemplateColumns: workoutType === "vacation" ? "22px 1fr 24px" : "22px 1fr 1fr 24px", gap: 8, marginBottom: 7 }}>
                 <span />
-                <span style={{ fontSize: 8, letterSpacing: 3, color: "#777", textTransform: "uppercase" }}>REPS</span>
-                {workoutType !== "vacation" && <span style={{ fontSize: 8, letterSpacing: 3, color: "#777", textTransform: "uppercase" }}>LBS</span>}
+                <span style={{ fontSize: 11, letterSpacing: 1, color: "#9eaec9", textTransform: "uppercase" }}>REPS</span>
+                {workoutType !== "vacation" && <span style={{ fontSize: 11, letterSpacing: 1, color: "#9eaec9", textTransform: "uppercase" }}>LBS</span>}
                 <span />
               </div>
               {ex.sets.map((set, j) => {
                 const counted = !!(set.reps || set.weight);
                 return (
                   <div key={j} style={{ display: "grid", gridTemplateColumns: workoutType === "vacation" ? "22px 1fr 24px" : "22px 1fr 1fr 24px", gap: 8, marginBottom: 7, alignItems: "center" }}>
-                    <span style={{ fontSize: 9, color: counted ? "#3a9e4f" : "#888", textAlign: "center", fontWeight: counted ? 700 : 400 }}>{j + 1}</span>
-                    <input style={{ ...g.numInput, borderColor: counted ? "#1a3a1a" : "#252525" }} type="number" placeholder="—" value={set.reps} onChange={e => updateSet(i, j, "reps", e.target.value)} />
-                    {workoutType !== "vacation" && <input style={{ ...g.numInput, borderColor: counted ? "#1a3a1a" : "#252525" }} type="number" placeholder="—" value={set.weight} onChange={e => updateSet(i, j, "weight", e.target.value)} />}
-                    <span style={{ fontSize: 14, color: counted ? "#3a9e4f" : "transparent", textAlign: "center", transition: "color 0.2s" }}>✓</span>
+                    <span style={{ fontSize: 11, color: counted ? "#43d9b1" : "#afbed3", textAlign: "center", fontWeight: counted ? 700 : 400 }}>{j + 1}</span>
+                    <input style={{ ...g.numInput, borderColor: counted ? "#083e37" : "#25334b" }} type="number" placeholder="—" value={set.reps} onChange={e => updateSet(i, j, "reps", e.target.value)} />
+                    {workoutType !== "vacation" && <input style={{ ...g.numInput, borderColor: counted ? "#083e37" : "#25334b" }} type="number" placeholder="—" value={set.weight} onChange={e => updateSet(i, j, "weight", e.target.value)} />}
+                    <span style={{ fontSize: 14, color: counted ? "#43d9b1" : "transparent", textAlign: "center", transition: "color 0.2s" }}>✓</span>
                   </div>
                 );
               })}
               <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-                <button style={{ ...g.ghost, fontSize: 9 }} onClick={() => addSet(i)}>+ SET</button>
+                <button style={{ ...g.ghost, fontSize: 11 }} onClick={() => addSet(i)}>+ SET</button>
                 {ex.sets.length > 1 && (
-                  <button style={{ ...g.ghost, fontSize: 9, color: "#777" }} onClick={() => {
+                  <button style={{ ...g.ghost, fontSize: 11, color: "#9eaec9" }} onClick={() => {
                     const u = exercises.map((ex2, idx) => idx === i ? { ...ex2, sets: ex2.sets.slice(0, -1) } : ex2);
                     setExercises(u);
                   }}>− SET</button>
@@ -1530,19 +1531,19 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
 
           return (
             <div style={{ ...g.card, padding: "12px 14px", marginBottom: 10 }}>
-              <div style={{ fontSize: 8, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginBottom: 10 }}>Exercise Progress vs Last Session</div>
+              <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 10 }}>Exercise Progress vs Last Session</div>
               {results.map((r, idx) => {
                 const { color, label: icon } = CMP_STYLE[r.status] || CMP_STYLE.new;
                 return (
-                  <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 7, marginBottom: 7, borderBottom: idx < results.length - 1 ? "1px solid #1c1c1c" : "none" }}>
+                  <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 7, marginBottom: 7, borderBottom: idx < results.length - 1 ? "1px solid #202e43" : "none" }}>
                     <div>
                       <div style={{ fontSize: 10, color: "#ccc" }}>{r.name}</div>
-                      <div style={{ fontSize: 8, color: "#777", marginTop: 2 }}>
+                      <div style={{ fontSize: 11, color: "#9eaec9", marginTop: 2 }}>
                         Last: {r.lastMaxR}×{r.lastMaxW}lbs → Today: {r.todayMaxR}×{r.todayMaxW}lbs
                         {r.vsDate && r.vsDate !== lastSession.date && <span style={{ color: "#3a8fc4" }}> · vs {r.vsDate.replace(/\/\d{4}$/, "")}</span>}
                       </div>
                     </div>
-                    <span style={{ fontSize: 8, fontWeight: 700, color, border: `1px solid ${color}`, borderRadius: 4, padding: "2px 6px", letterSpacing: 1 }}>{icon}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color, border: `1px solid ${color}`, borderRadius: 4, padding: "2px 6px", letterSpacing: 1 }}>{icon}</span>
                   </div>
                 );
               })}
@@ -1551,7 +1552,7 @@ function WorkoutTab({ history, setHistory, saveEntry, deleteEntry, dailyLog, set
         })()}
 
         <button style={g.primary} onClick={saveWorkout}>{saved ? "✓  SESSION SAVED" : "SAVE SESSION"}</button>
-        {saveError && <div style={{ fontSize: 10, color: "#c0392b", marginTop: -4, marginBottom: 10, textAlign: "center" }}>{saveError}</div>}
+        {saveError && <div style={{ fontSize: 10, color: "#f07972", marginTop: -4, marginBottom: 10, textAlign: "center" }}>{saveError}</div>}
       </div>
     );
   }
@@ -1644,17 +1645,17 @@ Return only JSON, no explanation.` }]
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
         <button onClick={() => setMode("pick")} style={{ ...g.ghost, padding: "6px 10px", fontSize: 11 }}>←</button>
         <span style={{ fontSize: 16 }}>⚡</span>
-        <span style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#888" }}>RUN</span>
+        <span style={{ fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3" }}>RUN</span>
         <input type="date" value={workoutDate} onChange={e => setWorkoutDate(e.target.value)}
-          style={{ marginLeft: "auto", background: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#1a0d00" : "#1c1c1c", border: `1px solid ${workoutDate !== new Date().toLocaleDateString("en-CA") ? "#ff4d00" : "#252525"}`, color: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#ff4d00" : "#666", borderRadius: 5, padding: "4px 6px", fontSize: 10, fontFamily: "'DM Mono', monospace", cursor: "pointer" }} />
+          style={{ marginLeft: "auto", background: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#1a0d00" : "#202e43", border: `1px solid ${workoutDate !== new Date().toLocaleDateString("en-CA") ? "#4088ff" : "#25334b"}`, color: workoutDate !== new Date().toLocaleDateString("en-CA") ? "#4088ff" : "#8ea3c0", borderRadius: 5, padding: "4px 6px", fontSize: 10, fontFamily: "RepSans, system-ui, sans-serif", cursor: "pointer" }} />
       </div>
 
       {/* Run bulk text loader */}
       <div style={{ ...g.card, padding: "12px 14px", marginBottom: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: runTextMode ? 10 : 0 }}>
-          <span style={{ fontSize: 8, letterSpacing: 2, color: "#888", textTransform: "uppercase" }}>✏ Bulk Entry</span>
+          <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>✏ Bulk Entry</span>
           <button onClick={() => { setRunTextMode(m => !m); setRunParseStatus(""); }}
-            style={{ ...g.ghost, fontSize: 8, padding: "3px 8px", color: runTextMode ? "#ff4d00" : "#888", borderColor: runTextMode ? "#ff4d00" : "#252525" }}>
+            style={{ ...g.ghost, fontSize: 11, padding: "3px 8px", color: runTextMode ? "#4088ff" : "#afbed3", borderColor: runTextMode ? "#4088ff" : "#25334b" }}>
             {runTextMode ? "CANCEL" : "TYPE RUN"}
           </button>
         </div>
@@ -1669,16 +1670,16 @@ Return only JSON, no explanation.` }]
             <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center" }}>
               <button onPointerDown={e => e.preventDefault()} onClick={parseRunText}
                 disabled={runParsing || !runTextInput.trim()}
-                style={{ ...g.primary, flex: 1, padding: "9px 0", fontSize: 9, letterSpacing: 2, opacity: runTextInput.trim() ? 1 : 0.4 }}>
+                style={{ ...g.primary, flex: 1, padding: "9px 0", fontSize: 11, letterSpacing: 1, opacity: runTextInput.trim() ? 1 : 0.4 }}>
                 {runParsing ? "⟳ PARSING…" : "AUTO-FILL ✦"}
               </button>
-              {runParseStatus === "done" && <span style={{ fontSize: 9, color: "#3a9e4f" }}>✓ FILLED</span>}
-              {runParseStatus === "error" && <span style={{ fontSize: 9, color: "#c0392b" }}>✕ TRY AGAIN</span>}
+              {runParseStatus === "done" && <span style={{ fontSize: 11, color: "#43d9b1" }}>✓ FILLED</span>}
+              {runParseStatus === "error" && <span style={{ fontSize: 11, color: "#f07972" }}>✕ TRY AGAIN</span>}
             </div>
           </div>
         )}
         {runParseStatus === "done" && !runTextMode && (
-          <div style={{ fontSize: 9, color: "#3a9e4f", marginTop: 6 }}>✓ Fields filled from your run log</div>
+          <div style={{ fontSize: 11, color: "#43d9b1", marginTop: 6 }}>✓ Fields filled from your run log</div>
         )}
       </div>
 
@@ -1686,20 +1687,20 @@ Return only JSON, no explanation.` }]
         <div key={f} style={g.card}>
           <div style={{ padding: "13px 14px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 7 }}>
-              <span style={{ fontSize: 9, letterSpacing: 3, color: "#888", textTransform: "uppercase" }}>{lbl}</span>
-              <span style={{ fontSize: 9, color: "#777" }}>{unit}</span>
+              <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>{lbl}</span>
+              <span style={{ fontSize: 11, color: "#9eaec9" }}>{unit}</span>
             </div>
             {f === "pace" ? (
               <div style={{ position: "relative" }}>
-                <input style={{ ...g.input, color: !runData.pace && autoPace ? "#888" : "#e8e0d5" }}
+                <input style={{ ...g.input, color: !runData.pace && autoPace ? "#afbed3" : "#eff5ff" }}
                   type="text" placeholder={autoPace || "e.g. 9:20"}
                   value={runData.pace}
                   onChange={e => setRunData({ ...runData, pace: e.target.value })} />
                 {!runData.pace && autoPace && (
                   <div style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ fontSize: 11, color: "#888", fontFamily: "'DM Mono', monospace" }}>{autoPace}</span>
+                    <span style={{ fontSize: 11, color: "#afbed3", fontFamily: "RepSans, system-ui, sans-serif" }}>{autoPace}</span>
                     <button onPointerDown={e => e.preventDefault()} onClick={() => setRunData(r => ({ ...r, pace: autoPace }))}
-                      style={{ fontSize: 7, color: "#ff4d00", border: "1px solid #ff4d00", borderRadius: 3, padding: "2px 5px", background: "none", cursor: "pointer", fontFamily: "'DM Mono', monospace", letterSpacing: 1 }}>USE</button>
+                      style={{ fontSize: 11, color: "#4088ff", border: "1px solid #4088ff", borderRadius: 3, padding: "2px 5px", background: "none", cursor: "pointer", fontFamily: "RepSans, system-ui, sans-serif", letterSpacing: 1 }}>USE</button>
                   </div>
                 )}
               </div>
@@ -1714,7 +1715,7 @@ Return only JSON, no explanation.` }]
 
       {dist > 0 && (
         <div style={{ marginBottom: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, letterSpacing: 2, color: dist >= 4 ? "#ff4d00" : "#666", textTransform: "uppercase", marginBottom: 5 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, letterSpacing: 1, color: dist >= 4 ? "#4088ff" : "#8ea3c0", textTransform: "uppercase", marginBottom: 5 }}>
             <span>4 MI GOAL</span>
             <span>{dist >= 4 ? "✓ REACHED" : `${(4 - dist).toFixed(2)} to go`}</span>
           </div>
@@ -1725,25 +1726,25 @@ Return only JSON, no explanation.` }]
       {lastRun && (
         <div style={{ ...g.card, padding: "12px 14px", marginBottom: 14 }}>
           <span style={{ ...g.label, marginBottom: 6 }}>vs Last Run · {lastRun.date}</span>
-          <div style={{ fontSize: 11, color: "#777", lineHeight: 1.9 }}>
+          <div style={{ fontSize: 11, color: "#9eaec9", lineHeight: 1.9 }}>
             {lastRun.runData.distance && `${lastRun.runData.distance} mi`}{lastRun.runData.pace && ` · ${lastRun.runData.pace} /mi`}{lastRun.runData.heartRate && ` · ${lastRun.runData.heartRate} bpm`}
-            {lastRun.runData.location && <span style={{ color: "#666" }}> · {lastRun.runData.location}</span>}
-            {lastRun.runData.notes && <div style={{ fontSize: 10, color: "#666", marginTop: 4, fontStyle: "italic" }}>"{lastRun.runData.notes}"</div>}
+            {lastRun.runData.location && <span style={{ color: "#8ea3c0" }}> · {lastRun.runData.location}</span>}
+            {lastRun.runData.notes && <div style={{ fontSize: 10, color: "#8ea3c0", marginTop: 4, fontStyle: "italic" }}>"{lastRun.runData.notes}"</div>}
           </div>
         </div>
       )}
 
       {/* Run Context */}
       <div style={{ ...g.card, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 8, letterSpacing: 3, color: "#888", textTransform: "uppercase", marginBottom: 12 }}>Run Context</div>
+        <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 12 }}>Run Context</div>
 
         {/* Location */}
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 8, color: "#888", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>Location</div>
+          <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Location</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {["Outdoor", "Treadmill", "Track", "Trail"].map(loc => (
               <button key={loc} onClick={() => setRunData(r => ({ ...r, location: r.location === loc ? "" : loc }))}
-                style={{ padding: "5px 10px", borderRadius: 5, border: `1px solid ${runData.location === loc ? "#ff4d00" : "#252525"}`, background: runData.location === loc ? "#1c1008" : "none", color: runData.location === loc ? "#ff4d00" : "#888", fontSize: 9, fontFamily: "'DM Mono', monospace", cursor: "pointer", letterSpacing: 1 }}>
+                style={{ padding: "5px 10px", borderRadius: 5, border: `1px solid ${runData.location === loc ? "#4088ff" : "#25334b"}`, background: runData.location === loc ? "#102e5c" : "none", color: runData.location === loc ? "#4088ff" : "#afbed3", fontSize: 11, fontFamily: "RepSans, system-ui, sans-serif", cursor: "pointer", letterSpacing: 1 }}>
                 {loc}
               </button>
             ))}
@@ -1752,11 +1753,11 @@ Return only JSON, no explanation.` }]
 
         {/* How I felt */}
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 8, color: "#888", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>How I Felt</div>
+          <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>How I Felt</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {["Strong 💪", "Good", "OK", "Tired", "Struggled 😓"].map(feel => (
               <button key={feel} onClick={() => setRunData(r => ({ ...r, feel: r.feel === feel ? "" : feel }))}
-                style={{ padding: "5px 10px", borderRadius: 5, border: `1px solid ${runData.feel === feel ? "#ff4d00" : "#252525"}`, background: runData.feel === feel ? "#1c1008" : "none", color: runData.feel === feel ? "#ff4d00" : "#888", fontSize: 9, fontFamily: "'DM Mono', monospace", cursor: "pointer", letterSpacing: 1 }}>
+                style={{ padding: "5px 10px", borderRadius: 5, border: `1px solid ${runData.feel === feel ? "#4088ff" : "#25334b"}`, background: runData.feel === feel ? "#102e5c" : "none", color: runData.feel === feel ? "#4088ff" : "#afbed3", fontSize: 11, fontFamily: "RepSans, system-ui, sans-serif", cursor: "pointer", letterSpacing: 1 }}>
                 {feel}
               </button>
             ))}
@@ -1765,11 +1766,11 @@ Return only JSON, no explanation.` }]
 
         {/* Why I stopped */}
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 8, color: "#888", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>Why I Stopped</div>
+          <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Why I Stopped</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {["Hit goal", "Time limit", "Fatigue", "Injury", "Weather"].map(reason => (
               <button key={reason} onClick={() => setRunData(r => ({ ...r, stopReason: r.stopReason === reason ? "" : reason }))}
-                style={{ padding: "5px 10px", borderRadius: 5, border: `1px solid ${runData.stopReason === reason ? "#ff4d00" : "#252525"}`, background: runData.stopReason === reason ? "#1c1008" : "none", color: runData.stopReason === reason ? "#ff4d00" : "#888", fontSize: 9, fontFamily: "'DM Mono', monospace", cursor: "pointer", letterSpacing: 1 }}>
+                style={{ padding: "5px 10px", borderRadius: 5, border: `1px solid ${runData.stopReason === reason ? "#4088ff" : "#25334b"}`, background: runData.stopReason === reason ? "#102e5c" : "none", color: runData.stopReason === reason ? "#4088ff" : "#afbed3", fontSize: 11, fontFamily: "RepSans, system-ui, sans-serif", cursor: "pointer", letterSpacing: 1 }}>
                 {reason}
               </button>
             ))}
@@ -1778,7 +1779,7 @@ Return only JSON, no explanation.` }]
 
         {/* Free notes */}
         <div>
-          <div style={{ fontSize: 8, color: "#888", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>Notes</div>
+          <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Notes</div>
           <textarea
             placeholder="Pacing felt off first mile, picked it up after... weather was perfect... stopped at light on Main St..."
             value={runData.notes}
@@ -1789,7 +1790,7 @@ Return only JSON, no explanation.` }]
       </div>
 
       <button style={g.primary} onClick={saveWorkout}>{saved ? "✓  RUN SAVED" : "SAVE RUN"}</button>
-      {saveError && <div style={{ fontSize: 10, color: "#c0392b", marginTop: -4, marginBottom: 10, textAlign: "center" }}>{saveError}</div>}
+      {saveError && <div style={{ fontSize: 10, color: "#f07972", marginTop: -4, marginBottom: 10, textAlign: "center" }}>{saveError}</div>}
     </div>
   );
 }
@@ -1871,20 +1872,20 @@ function ReminderCard() {
   return (
     <div style={{ ...g.card, padding: "12px 14px", marginBottom: 14 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 9, letterSpacing: 2, color: "#888", textTransform: "uppercase", flex: 1, minWidth: 140, lineHeight: 1.6 }}>
-          🔔 Reminders <span style={{ color: state === "on" ? "#3a9e4f" : state === "blocked" ? "#c0392b" : "#666", textTransform: "none", letterSpacing: 0 }}>· {text}</span>
+        <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", flex: 1, minWidth: 140, lineHeight: 1.6 }}>
+          🔔 Reminders <span style={{ color: state === "on" ? "#43d9b1" : state === "blocked" ? "#f07972" : "#8ea3c0", textTransform: "none", letterSpacing: 0 }}>· {text}</span>
         </span>
         {(state === "off" || state === "on" || state === "busy") && (
           <div style={{ display: "flex", gap: 6 }}>
             {state === "on" && <button data-reminder="test" onClick={sendTest} style={{ ...g.ghost }}>TEST</button>}
             <button data-reminder={state === "on" ? "disable" : "enable"} onClick={state === "on" ? disable : enable} disabled={state === "busy"}
-              style={{ ...g.ghost, color: state === "on" ? "#888" : "#ff4d00", borderColor: state === "on" ? "#252525" : "#ff4d00" }}>
+              style={{ ...g.ghost, color: state === "on" ? "#afbed3" : "#4088ff", borderColor: state === "on" ? "#25334b" : "#4088ff" }}>
               {state === "busy" ? "…" : state === "on" ? "TURN OFF" : "ENABLE"}
             </button>
           </div>
         )}
       </div>
-      {msg && <div style={{ fontSize: 9, color: msg.startsWith("✓") ? "#3a9e4f" : msg.startsWith("✗") ? "#c0392b" : "#888", marginTop: 8, lineHeight: 1.5 }}>{msg}</div>}
+      {msg && <div style={{ fontSize: 11, color: msg.startsWith("✓") ? "#43d9b1" : msg.startsWith("✗") ? "#f07972" : "#afbed3", marginTop: 8, lineHeight: 1.5 }}>{msg}</div>}
     </div>
   );
 }
@@ -2037,12 +2038,12 @@ function DailyTab({ dailyLog, setDailyLog, saveEntry, saveEntries, updateEntry, 
     <div style={g.page}>
       {/* Date picker */}
       <div style={{ ...g.card, padding: "12px 14px", marginBottom: 14, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ fontSize: 9, letterSpacing: 3, color: "#888", textTransform: "uppercase" }}>Log Date</span>
+        <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>Log Date</span>
         <input
           type="date"
           value={logDate}
           onChange={e => setLogDate(e.target.value)}
-          style={{ background: "none", border: "none", color: logDate === todayStr() ? "#888" : "#ff4d00", fontFamily: "'DM Mono', monospace", fontSize: 11, outline: "none", textAlign: "right", cursor: "pointer" }}
+          style={{ background: "none", border: "none", color: logDate === todayStr() ? "#afbed3" : "#4088ff", fontFamily: "RepSans, system-ui, sans-serif", fontSize: 11, outline: "none", textAlign: "right", cursor: "pointer" }}
         />
       </div>
 
@@ -2071,31 +2072,31 @@ function DailyTab({ dailyLog, setDailyLog, saveEntry, saveEntries, updateEntry, 
       <span style={g.label}>Steps</span>
       <div style={{ ...g.card, padding: "16px 14px", marginBottom: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <span style={{ fontSize: 9, letterSpacing: 2, color: "#888", textTransform: "uppercase" }}>↳ Daily Steps</span>
-          <span style={{ fontSize: 9, letterSpacing: 2, color: steps >= 10000 ? "#3a9e4f" : "#666", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase" }}>↳ Daily Steps</span>
+          <span style={{ fontSize: 11, letterSpacing: 1, color: steps >= 10000 ? "#43d9b1" : "#8ea3c0", textTransform: "uppercase" }}>
             {steps >= 10000 ? "✓ 10K REACHED" : `${(10000 - steps).toLocaleString()} to go`}
           </span>
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
           <input style={{ ...g.numInput, fontSize: 20, fontWeight: 700 }} type="number" placeholder="0" value={daily.steps} onChange={e => setDaily({ ...daily, steps: e.target.value })} />
           <button onClick={syncSteps} disabled={stepsSyncing}
-            style={{ ...g.ghost, padding: "0 12px", fontSize: 8, whiteSpace: "nowrap", color: stepsSyncMsg === "done" ? "#3a9e4f" : "#888", borderColor: stepsSyncMsg === "done" ? "#1a4020" : "#252525", opacity: stepsSyncing ? 0.6 : 1 }}>
+            style={{ ...g.ghost, padding: "0 12px", fontSize: 11, whiteSpace: "nowrap", color: stepsSyncMsg === "done" ? "#43d9b1" : "#afbed3", borderColor: stepsSyncMsg === "done" ? "#0b433e" : "#25334b", opacity: stepsSyncing ? 0.6 : 1 }}>
             {stepsSyncing ? "⟳" : stepsSyncMsg === "done" ? "✓ OURA" : "⟲ OURA"}
           </button>
         </div>
         {stepsSyncMsg && stepsSyncMsg !== "done" && (
-          <div style={{ fontSize: 9, color: "#c0392b", marginBottom: 8 }}>✕ {stepsSyncMsg}</div>
+          <div style={{ fontSize: 11, color: "#f07972", marginBottom: 8 }}>✕ {stepsSyncMsg}</div>
         )}
-        <div style={{ height: 3, background: "#1e1e1e", borderRadius: 3, overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${stepPct}%`, background: steps >= 10000 ? "#3a9e4f" : "#ff4d00", borderRadius: 3, transition: "width 0.4s ease" }} />
+        <div style={{ height: 3, background: "#19263a", borderRadius: 3, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${stepPct}%`, background: steps >= 10000 ? "#43d9b1" : "#4088ff", borderRadius: 3, transition: "width 0.4s ease" }} />
         </div>
-        <div style={{ borderTop: "1px solid #1e1e1e", marginTop: 10, paddingTop: 10 }}>
+        <div style={{ borderTop: "1px solid #19263a", marginTop: 10, paddingTop: 10 }}>
           <button onClick={backfillSteps} disabled={stepsBackfilling}
-            style={{ ...g.ghost, width: "100%", padding: "9px 0", fontSize: 9, opacity: stepsBackfilling ? 0.6 : 1 }}>
+            style={{ ...g.ghost, width: "100%", padding: "9px 0", fontSize: 11, opacity: stepsBackfilling ? 0.6 : 1 }}>
             {stepsBackfilling ? "⟳ BACKFILLING…" : "⇣ BACKFILL STEPS · LAST 90 DAYS"}
           </button>
           {stepsBackfillMsg && (
-            <div style={{ fontSize: 9, color: stepsBackfillMsg.startsWith("✓") ? "#3a9e4f" : "#c0392b", marginTop: 8, lineHeight: 1.5 }}>{stepsBackfillMsg}</div>
+            <div style={{ fontSize: 11, color: stepsBackfillMsg.startsWith("✓") ? "#43d9b1" : "#f07972", marginTop: 8, lineHeight: 1.5 }}>{stepsBackfillMsg}</div>
           )}
         </div>
       </div>
@@ -2103,7 +2104,7 @@ function DailyTab({ dailyLog, setDailyLog, saveEntry, saveEntries, updateEntry, 
       {/* Stretching */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 22, marginBottom: 12 }}>
         <span style={g.label}>Stretching</span>
-        <span style={{ fontSize: 9, letterSpacing: 2, color: stretchCount === 4 ? "#3a9e4f" : "#2a2a2a", textTransform: "uppercase", marginBottom: 12 }}>{stretchCount}/4</span>
+        <span style={{ fontSize: 11, letterSpacing: 1, color: stretchCount === 4 ? "#43d9b1" : "#314259", textTransform: "uppercase", marginBottom: 12 }}>{stretchCount}/4</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
         {STRETCHES.map(s => (
@@ -2115,7 +2116,7 @@ function DailyTab({ dailyLog, setDailyLog, saveEntry, saveEntries, updateEntry, 
       {/* Breathing */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 22, marginBottom: 12 }}>
         <span style={g.label}>Breathing</span>
-        <span style={{ fontSize: 9, letterSpacing: 2, color: breathMet ? "#3a9e4f" : "#2a2a2a", textTransform: "uppercase", marginBottom: 12 }}>{breathMet ? "✓ 4:00" : `${fmtMMSS(breathSec)} / 4:00`}</span>
+        <span style={{ fontSize: 11, letterSpacing: 1, color: breathMet ? "#43d9b1" : "#314259", textTransform: "uppercase", marginBottom: 12 }}>{breathMet ? "✓ 4:00" : `${fmtMMSS(breathSec)} / 4:00`}</span>
       </div>
       <BreathSession
         bankedSec={breathSec}
@@ -2128,7 +2129,7 @@ function DailyTab({ dailyLog, setDailyLog, saveEntry, saveEntries, updateEntry, 
       />
 
       <button style={g.primary} onClick={saveDaily}>{saved ? "✓  LOGGED" : "LOG DAILY ROUTINE"}</button>
-      {saveError && <div style={{ fontSize: 10, color: "#c0392b", marginTop: -4, marginBottom: 10, textAlign: "center" }}>{saveError}</div>}
+      {saveError && <div style={{ fontSize: 10, color: "#f07972", marginTop: -4, marginBottom: 10, textAlign: "center" }}>{saveError}</div>}
 
       {/* Recent daily logs */}
       {dailyLog.length > 0 && (
@@ -2137,15 +2138,15 @@ function DailyTab({ dailyLog, setDailyLog, saveEntry, saveEntries, updateEntry, 
           {dailyLog.slice(0, 3).map(d => (
             <div key={d.id} style={{ ...g.card, padding: "12px 14px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-                <span style={{ fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: "#888" }}>DAILY</span>
+                <span style={{ fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3" }}>DAILY</span>
                 <span style={g.badge}>{d.date}</span>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", fontSize: 11, color: "#aaa", marginBottom: d.stretches?.length ? 7 : 0 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", fontSize: 11, color: "#c0cfe6", marginBottom: d.stretches?.length ? 7 : 0 }}>
                 <span>✦ {d.crunches || 0}</span><span>◆ {d.planks || 0}</span><span>▲ {d.pushups || 0}</span>
               </div>
-              {d.steps && <div style={{ fontSize: 11, color: parseInt(d.steps) >= 10000 ? "#3a9e4f" : "#777", marginBottom: (d.stretches?.length || d.breathing) ? 7 : 0 }}>↳ {parseInt(d.steps).toLocaleString()} steps</div>}
-              {d.stretches?.length > 0 && <div style={{ fontSize: 10, color: "#3a9e4f", marginBottom: d.breathing ? 7 : 0 }}>🧘 {d.stretches.join(", ")}</div>}
-              {d.breathing && <div style={{ fontSize: 10, color: breathSecondsOf(d) >= BREATH_GOAL_SEC ? "#3a9e4f" : "#5a8dd6" }}>◫ {fmtMMSS(breathSecondsOf(d))} {BREATH_PROTOCOLS.find(p => p.key === d.breathProtocol)?.label || "breathing"} ({d.breathing}r)</div>}
+              {d.steps && <div style={{ fontSize: 11, color: parseInt(d.steps) >= 10000 ? "#43d9b1" : "#9eaec9", marginBottom: (d.stretches?.length || d.breathing) ? 7 : 0 }}>↳ {parseInt(d.steps).toLocaleString()} steps</div>}
+              {d.stretches?.length > 0 && <div style={{ fontSize: 10, color: "#43d9b1", marginBottom: d.breathing ? 7 : 0 }}>🧘 {d.stretches.join(", ")}</div>}
+              {d.breathing && <div style={{ fontSize: 10, color: breathSecondsOf(d) >= BREATH_GOAL_SEC ? "#43d9b1" : "#5a8dd6" }}>◫ {fmtMMSS(breathSecondsOf(d))} {BREATH_PROTOCOLS.find(p => p.key === d.breathProtocol)?.label || "breathing"} ({d.breathing}r)</div>}
             </div>
           ))}
         </>
@@ -2278,7 +2279,7 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
   const jhSpread = (oura.hrv && oura.heartRate)
     ? (parseFloat(oura.hrv) - parseFloat(oura.heartRate)).toFixed(1)
     : null;
-  const jhColor = jhSpread === null ? "#777" : jhSpread > 0 ? "#3a9e4f" : "#c0392b";
+  const jhColor = jhSpread === null ? "#9eaec9" : jhSpread > 0 ? "#43d9b1" : "#f07972";
 
   const saveSleep = async () => {
     const displayDate = new Date(sleepDate + "T12:00:00").toLocaleDateString();
@@ -2321,42 +2322,42 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
         <span style={g.label}>Oura Sleep</span>
         <input type="date" value={sleepDate} onChange={e => setSleepDate(e.target.value)}
-          style={{ background: sleepDate !== new Date().toLocaleDateString("en-CA") ? "#1a0d00" : "#1c1c1c", border: `1px solid ${sleepDate !== new Date().toLocaleDateString("en-CA") ? "#ff4d00" : "#252525"}`, color: sleepDate !== new Date().toLocaleDateString("en-CA") ? "#ff4d00" : "#666", borderRadius: 5, padding: "4px 6px", fontSize: 10, fontFamily: "'DM Mono', monospace", cursor: "pointer" }} />
+          style={{ background: sleepDate !== new Date().toLocaleDateString("en-CA") ? "#1a0d00" : "#202e43", border: `1px solid ${sleepDate !== new Date().toLocaleDateString("en-CA") ? "#4088ff" : "#25334b"}`, color: sleepDate !== new Date().toLocaleDateString("en-CA") ? "#4088ff" : "#8ea3c0", borderRadius: 5, padding: "4px 6px", fontSize: 10, fontFamily: "RepSans, system-ui, sans-serif", cursor: "pointer" }} />
       </div>
 
       {/* One-tap Oura sync */}
       <div style={{ ...g.card, padding: "12px 14px", marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <button onClick={syncOura} disabled={syncing}
-            style={{ ...g.primary, marginBottom: 0, flex: 1, padding: "12px 0", fontSize: 10, letterSpacing: 2, opacity: syncing ? 0.6 : 1 }}>
+            style={{ ...g.primary, marginBottom: 0, flex: 1, padding: "12px 0", fontSize: 10, letterSpacing: 1, opacity: syncing ? 0.6 : 1 }}>
             {syncing ? "⟳ SYNCING…" : "⟲ SYNC FROM OURA"}
           </button>
-          {syncStatus === "done" && <span style={{ fontSize: 9, color: "#3a9e4f", letterSpacing: 1 }}>✓ FILLED{oura.wakeTime ? ` · WOKE ${oura.wakeTime}` : ""}</span>}
-          {syncStatus === "partial" && <span style={{ fontSize: 9, color: "#c49a1a", letterSpacing: 1 }}>⚠ SCORES ONLY</span>}
+          {syncStatus === "done" && <span style={{ fontSize: 11, color: "#43d9b1", letterSpacing: 1 }}>✓ FILLED{oura.wakeTime ? ` · WOKE ${oura.wakeTime}` : ""}</span>}
+          {syncStatus === "partial" && <span style={{ fontSize: 11, color: "#e5ab4a", letterSpacing: 1 }}>⚠ SCORES ONLY</span>}
         </div>
         {syncStatus === "partial" && (
-          <div style={{ fontSize: 9, color: "#c49a1a", marginTop: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 11, color: "#e5ab4a", marginTop: 8, lineHeight: 1.5 }}>
             ⚠ Oura hasn't finished uploading last night's details yet. Sync again in a few minutes — logging twice is safe, it updates the same day.
           </div>
         )}
         {syncStatus === "older" && (
-          <div style={{ fontSize: 9, color: "#c49a1a", marginTop: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 11, color: "#e5ab4a", marginTop: 8, lineHeight: 1.5 }}>
             ⚠ Last night isn't in Oura yet — this is the night ending {new Date(sleepDate + "T12:00:00").toLocaleDateString()}, and the date has been set to match. Re-sync later for last night.
           </div>
         )}
         {syncStatus && syncStatus !== "done" && syncStatus !== "partial" && (
-          <div style={{ fontSize: 9, color: "#c0392b", marginTop: 8, lineHeight: 1.5 }}>✕ {syncStatus}</div>
+          <div style={{ fontSize: 11, color: "#f07972", marginTop: 8, lineHeight: 1.5 }}>✕ {syncStatus}</div>
         )}
-        <div style={{ fontSize: 8, color: "#666", marginTop: 8, letterSpacing: 1 }}>
+        <div style={{ fontSize: 11, color: "#8ea3c0", marginTop: 8, letterSpacing: 1 }}>
           Pulls last night's scores automatically — review below, then log.
         </div>
-        <div style={{ borderTop: "1px solid #1e1e1e", marginTop: 10, paddingTop: 10 }}>
+        <div style={{ borderTop: "1px solid #19263a", marginTop: 10, paddingTop: 10 }}>
           <button onClick={backfillOura} disabled={backfilling}
-            style={{ ...g.ghost, width: "100%", padding: "9px 0", fontSize: 9, opacity: backfilling ? 0.6 : 1 }}>
+            style={{ ...g.ghost, width: "100%", padding: "9px 0", fontSize: 11, opacity: backfilling ? 0.6 : 1 }}>
             {backfilling ? "⟳ BACKFILLING…" : "⇣ BACKFILL LAST 90 DAYS"}
           </button>
           {backfillMsg && (
-            <div style={{ fontSize: 9, color: backfillMsg.startsWith("✓") ? "#3a9e4f" : "#c0392b", marginTop: 8, lineHeight: 1.5 }}>{backfillMsg}</div>
+            <div style={{ fontSize: 11, color: backfillMsg.startsWith("✓") ? "#43d9b1" : "#f07972", marginTop: 8, lineHeight: 1.5 }}>{backfillMsg}</div>
           )}
         </div>
       </div>
@@ -2375,30 +2376,30 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
       }} />
 
       {/* Dual score hero — Sleep + Readiness */}
-      <div style={{ ...g.card, background: "#181818" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, background: "#1a1a1a", borderBottom: "1px solid #1a1a1a" }}>
+      <div style={{ ...g.card, background: "#142036" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, background: "#19263a", borderBottom: "1px solid #19263a" }}>
           {[["sleepScore", "Sleep Score", sc], ["readiness", "Readiness", rc]].map(([field, label, color]) => (
-            <div key={field} style={{ background: "#181818", padding: "18px 16px" }}>
+            <div key={field} style={{ background: "#142036", padding: "18px 16px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
                 <div style={{ position: "relative", width: 52, height: 52, flexShrink: 0 }}>
                   <svg width="52" height="52" style={{ transform: "rotate(-90deg)" }}>
-                    <circle cx="26" cy="26" r="22" fill="none" stroke="#1a1a1a" strokeWidth="4" />
+                    <circle cx="26" cy="26" r="22" fill="none" stroke="#19263a" strokeWidth="4" />
                     <circle cx="26" cy="26" r="22" fill="none" stroke={color} strokeWidth="4"
                       strokeDasharray={2 * Math.PI * 22}
                       strokeDashoffset={2 * Math.PI * 22 * (1 - (parseInt(oura[field]) || 0) / 100)}
                       strokeLinecap="round" style={{ transition: "stroke-dashoffset 0.5s ease" }} />
                   </svg>
                   <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: oura[field] ? color : "#2a2a2a", fontFamily: "'DM Mono', monospace" }}>{oura[field] || "—"}</span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: oura[field] ? color : "#314259", fontFamily: "RepSans, system-ui, sans-serif" }}>{oura[field] || "—"}</span>
                   </div>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 8, letterSpacing: 3, color: "#777", textTransform: "uppercase", marginBottom: 5 }}>{label}</div>
+                  <div style={{ fontSize: 11, letterSpacing: 1, color: "#9eaec9", textTransform: "uppercase", marginBottom: 5 }}>{label}</div>
                   <input
-                    style={{ background: "none", border: "none", borderBottom: "1px solid #1e1e1e", color: oura[field] ? color : "#888", fontSize: 26, fontFamily: "'DM Mono', monospace", fontWeight: 700, width: "100%", outline: "none", padding: "2px 0" }}
+                    style={{ background: "none", border: "none", borderBottom: "1px solid #19263a", color: oura[field] ? color : "#afbed3", fontSize: 26, fontFamily: "RepSans, system-ui, sans-serif", fontWeight: 700, width: "100%", outline: "none", padding: "2px 0" }}
                     type="number" min="0" max="100" placeholder="—"
                     value={oura[field]} onChange={e => setOura(o => ({ ...o, [field]: e.target.value }))} />
-                  {oura[field] && <div style={{ fontSize: 7, letterSpacing: 3, color, marginTop: 4, textTransform: "uppercase" }}>{scoreLabel(oura[field])}</div>}
+                  {oura[field] && <div style={{ fontSize: 11, letterSpacing: 1, color, marginTop: 4, textTransform: "uppercase" }}>{scoreLabel(oura[field])}</div>}
                 </div>
               </div>
             </div>
@@ -2406,7 +2407,7 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
         </div>
 
         {/* Metrics grid — 3 columns */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 1, background: "#1a1a1a" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 1, background: "#19263a" }}>
           {[
             ["hoursSlept", "Sleep",    "hrs",  "◑", "time"],
             ["rem",        "REM",      "hrs",  "◎", "time"],
@@ -2414,8 +2415,8 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
             ["hrv",        "HRV",      "ms",   "∿", "number"],
             ["respiratoryRate","Resp.", "brpm", "≋", "number"],
           ].map(([field, label, unit, icon, inputType]) => (
-            <div key={field} style={{ background: "#181818", padding: "12px 10px" }}>
-              <div style={{ fontSize: 8, letterSpacing: 2, color: "#777", textTransform: "uppercase", marginBottom: 6, textAlign: "center" }}>{icon} {label}</div>
+            <div key={field} style={{ background: "#142036", padding: "12px 10px" }}>
+              <div style={{ fontSize: 11, letterSpacing: 1, color: "#9eaec9", textTransform: "uppercase", marginBottom: 6, textAlign: "center" }}>{icon} {label}</div>
               {inputType === "time" ? (
                 <input style={{ ...g.numInput, fontSize: 16, fontWeight: 700, padding: "8px 4px", textAlign: "center" }}
                   type="text" placeholder="6:12" maxLength={5}
@@ -2431,25 +2432,25 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
                   type="number" step="1" placeholder="—"
                   value={oura[field]} onChange={e => setOura(o => ({ ...o, [field]: e.target.value }))} />
               )}
-              <div style={{ fontSize: 7, color: "#888", textAlign: "center", marginTop: 4 }}>{unit}</div>
+              <div style={{ fontSize: 11, color: "#afbed3", textAlign: "center", marginTop: 4 }}>{unit}</div>
             </div>
           ))}
 
           {/* JH Spread — auto-calculated, read only */}
-          <div style={{ background: "#181818", padding: "12px 10px" }}>
-            <div style={{ fontSize: 8, letterSpacing: 2, color: "#777", textTransform: "uppercase", marginBottom: 6, textAlign: "center" }}>⚖ JH Spread</div>
-            <div style={{ ...g.numInput, fontSize: 16, fontWeight: 700, padding: "8px 4px", color: jhSpread !== null ? jhColor : "#2a2a2a", border: "1px solid #1a1a1a", background: "#141414", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "#142036", padding: "12px 10px" }}>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#9eaec9", textTransform: "uppercase", marginBottom: 6, textAlign: "center" }}>⚖ JH Spread</div>
+            <div style={{ ...g.numInput, fontSize: 16, fontWeight: 700, padding: "8px 4px", color: jhSpread !== null ? jhColor : "#314259", border: "1px solid #19263a", background: "#101621", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {jhSpread !== null ? (jhSpread > 0 ? `+${jhSpread}` : jhSpread) : "—"}
             </div>
-            <div style={{ fontSize: 7, color: "#777", textAlign: "center", marginTop: 4 }}>HRV−HR</div>
+            <div style={{ fontSize: 11, color: "#9eaec9", textAlign: "center", marginTop: 4 }}>HRV−HR</div>
           </div>
         </div>
 
         <div style={{ padding: "14px 16px" }}>
-          <button onClick={saveSleep} style={{ ...g.primary, marginBottom: 0, background: saved ? "#0b180b" : "#ff4d00", border: saved ? "1px solid #1a4020" : "none", color: saved ? "#3a9e4f" : "#fff", transition: "all 0.3s" }}>
+          <button onClick={saveSleep} style={{ ...g.primary, marginBottom: 0, background: saved ? "#0f3039" : "#4088ff", border: saved ? "1px solid #0b433e" : "none", color: saved ? "#43d9b1" : "#fff", transition: "all 0.3s" }}>
             {saved ? "✓  SLEEP LOGGED" : "LOG SLEEP"}
           </button>
-          {saveError && <div style={{ fontSize: 10, color: "#c0392b", marginTop: 8, textAlign: "center" }}>{saveError}</div>}
+          {saveError && <div style={{ fontSize: 10, color: "#f07972", marginTop: 8, textAlign: "center" }}>{saveError}</div>}
         </div>
       </div>
 
@@ -2461,19 +2462,19 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
             const sc2 = scoreColor(s.sleepScore);
             const rc2 = scoreColor(s.readiness);
             const jh = s.jhSpread;
-            const jhC = jh === null || jh === undefined ? "#666" : parseFloat(jh) > 0 ? "#3a9e4f" : "#c0392b";
+            const jhC = jh === null || jh === undefined ? "#8ea3c0" : parseFloat(jh) > 0 ? "#43d9b1" : "#f07972";
             return (
               <div key={s.id} style={{ ...g.card, overflow: "hidden" }}>
-                <div style={{ background: "#181818", padding: "11px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1a1a1a" }}>
+                <div style={{ background: "#142036", padding: "11px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #19263a" }}>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
                     <div>
-                      <span style={{ fontSize: 18, fontWeight: 700, color: sc2, fontFamily: "'DM Mono', monospace" }}>{s.sleepScore || "—"}</span>
-                      {s.sleepScore && <span style={{ fontSize: 7, letterSpacing: 2, color: sc2, textTransform: "uppercase", marginLeft: 4 }}>sleep</span>}
+                      <span style={{ fontSize: 18, fontWeight: 700, color: sc2, fontFamily: "RepSans, system-ui, sans-serif" }}>{s.sleepScore || "—"}</span>
+                      {s.sleepScore && <span style={{ fontSize: 11, letterSpacing: 1, color: sc2, textTransform: "uppercase", marginLeft: 4 }}>sleep</span>}
                     </div>
                     {s.readiness && (
                       <div>
-                        <span style={{ fontSize: 18, fontWeight: 700, color: rc2, fontFamily: "'DM Mono', monospace" }}>{s.readiness}</span>
-                        <span style={{ fontSize: 7, letterSpacing: 2, color: rc2, textTransform: "uppercase", marginLeft: 4 }}>ready</span>
+                        <span style={{ fontSize: 18, fontWeight: 700, color: rc2, fontFamily: "RepSans, system-ui, sans-serif" }}>{s.readiness}</span>
+                        <span style={{ fontSize: 11, letterSpacing: 1, color: rc2, textTransform: "uppercase", marginLeft: 4 }}>ready</span>
                       </div>
                     )}
                   </div>
@@ -2489,9 +2490,9 @@ function SleepTab({ sleepLog, setSleepLog, saveEntry, saveEntries, updateEntry, 
                     ["⚖", jh != null ? (parseFloat(jh) > 0 ? `+${jh}` : jh) : null, "jh"],
                   ].map(([icon, val, unit], idx) => (
                     <div key={idx} style={{ textAlign: "center" }}>
-                      <div style={{ fontSize: 9, color: "#666", marginBottom: 3 }}>{icon}</div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: idx === 5 ? jhC : val ? "#e8e0d5" : "#777" }}>{val || "—"}</div>
-                      <div style={{ fontSize: 7, color: "#666", marginTop: 2 }}>{unit}</div>
+                      <div style={{ fontSize: 11, color: "#8ea3c0", marginBottom: 3 }}>{icon}</div>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: idx === 5 ? jhC : val ? "#eff5ff" : "#9eaec9" }}>{val || "—"}</div>
+                      <div style={{ fontSize: 11, color: "#8ea3c0", marginTop: 2 }}>{unit}</div>
                     </div>
                   ))}
                 </div>
@@ -2550,13 +2551,13 @@ function ConsistencyHeatmap({ history, dailyLog, sleepLog }) {
 
   const getCellColor = (dateStr) => {
     const a = activityMap[dateStr];
-    if (!a) return "#111";
-    if (a.workout && a.daily && a.sleep) return "#ff4d00"; // full day - orange
+    if (!a) return "#0c1423";
+    if (a.workout && a.daily && a.sleep) return "#4088ff"; // full day - orange
     if (a.workout) return "#c03a00"; // workout only - dark orange
     if (a.daily && a.sleep) return "#1a4a6e"; // daily + sleep - blue
     if (a.daily) return "#0d2a3d"; // daily only
     if (a.sleep) return "#1a3a5c"; // sleep only
-    return "#111";
+    return "#0c1423";
   };
 
   // Group into weeks (columns)
@@ -2598,21 +2599,21 @@ function ConsistencyHeatmap({ history, dailyLog, sleepLog }) {
           ["STREAK", streak, "days"],
         ].map(([label, val, sub]) => (
           <div key={label} style={{ ...g.card, padding: "12px 8px", textAlign: "center" }}>
-            <div style={{ fontSize: 20, fontWeight: 700, color: "#ff4d00", fontFamily: "'DM Mono', monospace" }}>{val}</div>
-            <div style={{ fontSize: 7, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginTop: 3 }}>{label}</div>
-            <div style={{ fontSize: 7, color: "#666", marginTop: 2 }}>{sub}</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#4088ff", fontFamily: "RepSans, system-ui, sans-serif" }}>{val}</div>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginTop: 3 }}>{label}</div>
+            <div style={{ fontSize: 11, color: "#8ea3c0", marginTop: 2 }}>{sub}</div>
           </div>
         ))}
       </div>
 
       {/* Heatmap grid */}
       <div style={{ ...g.card, padding: "14px 10px", overflowX: "auto" }}>
-        <div style={{ fontSize: 8, letterSpacing: 3, color: "#888", textTransform: "uppercase", marginBottom: 10 }}>365-Day Consistency</div>
+        <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 10 }}>365-Day Consistency</div>
         <div style={{ display: "flex", gap: 2 }}>
           {/* Day labels */}
           <div style={{ display: "flex", flexDirection: "column", gap: 2, marginRight: 4, paddingTop: 12 }}>
             {dowLabels.map((d, i) => (
-              <div key={i} style={{ fontSize: 7, color: "#666", height: 10, lineHeight: "10px", textAlign: "right" }}>{i % 2 === 0 ? d : ""}</div>
+              <div key={i} style={{ fontSize: 11, color: "#8ea3c0", height: 10, lineHeight: "10px", textAlign: "right" }}>{i % 2 === 0 ? d : ""}</div>
             ))}
           </div>
           {/* Week columns */}
@@ -2620,7 +2621,7 @@ function ConsistencyHeatmap({ history, dailyLog, sleepLog }) {
             {weeks.filter(w => w.length > 0).map((week, wi) => (
               <div key={wi} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 {/* Month label on first day of month */}
-                <div style={{ fontSize: 6, color: "#666", height: 10, lineHeight: "10px", textAlign: "center", minWidth: 10 }}>
+                <div style={{ fontSize: 6, color: "#8ea3c0", height: 10, lineHeight: "10px", textAlign: "center", minWidth: 10 }}>
                   {week[0] && new Date(week[0].date).getDate() <= 7 ? months[new Date(week[0].date).getMonth()] : ""}
                 </div>
                 {/* Fill empty days at start of week */}
@@ -2636,7 +2637,7 @@ function ConsistencyHeatmap({ history, dailyLog, sleepLog }) {
                       style={{
                         width: 10, height: 10, borderRadius: 2,
                         background: color,
-                        border: isToday ? "1px solid #ff4d00" : "1px solid transparent",
+                        border: isToday ? "1px solid #4088ff" : "1px solid transparent",
                         transition: "transform 0.1s",
                         cursor: a ? "pointer" : "default"
                       }} />
@@ -2650,14 +2651,14 @@ function ConsistencyHeatmap({ history, dailyLog, sleepLog }) {
         {/* Legend */}
         <div style={{ display: "flex", gap: 12, marginTop: 12, flexWrap: "wrap" }}>
           {[
-            ["#111", "None"],
+            ["#0c1423", "None"],
             ["#0d2a3d", "Daily"],
             ["#c03a00", "Workout"],
-            ["#ff4d00", "Full Day"],
+            ["#4088ff", "Full Day"],
           ].map(([color, label]) => (
             <div key={label} style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <div style={{ width: 8, height: 8, borderRadius: 2, background: color }} />
-              <span style={{ fontSize: 7, color: "#777", letterSpacing: 1 }}>{label}</span>
+              <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1 }}>{label}</span>
             </div>
           ))}
         </div>
@@ -2665,18 +2666,18 @@ function ConsistencyHeatmap({ history, dailyLog, sleepLog }) {
 
       {/* Workout breakdown */}
       <div style={{ ...g.card, padding: "14px", marginTop: 10 }}>
-        <div style={{ fontSize: 8, letterSpacing: 3, color: "#888", textTransform: "uppercase", marginBottom: 10 }}>By Type</div>
+        <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 10 }}>By Type</div>
         {WORKOUT_TYPES.map(t => {
           const count = workoutTypeCounts[t] || 0;
           const max = Math.max(...Object.values(workoutTypeCounts), 1);
           return (
             <div key={t} style={{ marginBottom: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                <span style={{ fontSize: 9, color: "#777", letterSpacing: 1 }}>{ICON[t]} {t}</span>
-                <span style={{ fontSize: 9, color: "#888" }}>{count}</span>
+                <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1 }}>{ICON[t]} {t}</span>
+                <span style={{ fontSize: 11, color: "#afbed3" }}>{count}</span>
               </div>
-              <div style={{ height: 3, background: "#1a1a1a", borderRadius: 2 }}>
-                <div style={{ height: "100%", width: `${(count / max) * 100}%`, background: "#ff4d00", borderRadius: 2, transition: "width 0.5s" }} />
+              <div style={{ height: 3, background: "#19263a", borderRadius: 2 }}>
+                <div style={{ height: "100%", width: `${(count / max) * 100}%`, background: "#4088ff", borderRadius: 2, transition: "width 0.5s" }} />
               </div>
             </div>
           );
@@ -2694,28 +2695,28 @@ function WorkoutHistoryCard({ entry: e, onDelete }) {
     <div style={{ ...g.card, overflow: "hidden" }}>
       <div style={{ padding: "12px 14px", cursor: "pointer" }} onClick={() => setExpanded(x => !x)}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-          <span style={{ fontSize: 13 }}>{ICON[e.type]} <span style={{ fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: "#888", marginLeft: 6 }}>{e.type}</span></span>
+          <span style={{ fontSize: 13 }}>{ICON[e.type]} <span style={{ fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3", marginLeft: 6 }}>{e.type}</span></span>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <span style={g.badge}>{e.date}</span>
-            <span style={{ fontSize: 9, color: "#888" }}>{expanded ? "▲" : "▼"}</span>
-            <button onClick={ev => { ev.stopPropagation(); onDelete(); }} style={{ background: "none", border: "1px solid #252525", color: "#888", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "'DM Mono', monospace" }}>✕</button>
+            <span style={{ fontSize: 11, color: "#afbed3" }}>{expanded ? "▲" : "▼"}</span>
+            <button onClick={ev => { ev.stopPropagation(); onDelete(); }} style={{ background: "none", border: "1px solid #25334b", color: "#afbed3", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "RepSans, system-ui, sans-serif" }}>✕</button>
           </div>
         </div>
-        {e.exercises && <div style={{ fontSize: 10, color: "#888" }}>{e.exercises.map(ex => ex.name).join(" · ")}<span style={{ color: "#777", marginLeft: 8 }}>{totalSets} sets</span></div>}
+        {e.exercises && <div style={{ fontSize: 10, color: "#afbed3" }}>{e.exercises.map(ex => ex.name).join(" · ")}<span style={{ color: "#9eaec9", marginLeft: 8 }}>{totalSets} sets</span></div>}
         {e.type === "run" && e.runData && (
-          <div style={{ fontSize: 10, color: "#666" }}>
+          <div style={{ fontSize: 10, color: "#8ea3c0" }}>
             {e.runData.distance && `${e.runData.distance} mi`}{e.runData.duration && ` · ${e.runData.duration}`}{e.runData.pace && ` · ${e.runData.pace} /mi`}
-            {e.runData.location && <span style={{ color: "#777" }}> · {e.runData.location}</span>}
-            {e.runData.feel && <span style={{ color: "#777" }}> · {e.runData.feel}</span>}
-            {e.runData.notes && <div style={{ fontSize: 9, color: "#666", marginTop: 3, fontStyle: "italic" }}>"{e.runData.notes}"</div>}
+            {e.runData.location && <span style={{ color: "#9eaec9" }}> · {e.runData.location}</span>}
+            {e.runData.feel && <span style={{ color: "#9eaec9" }}> · {e.runData.feel}</span>}
+            {e.runData.notes && <div style={{ fontSize: 11, color: "#8ea3c0", marginTop: 3, fontStyle: "italic" }}>"{e.runData.notes}"</div>}
           </div>
         )}
       </div>
 
       {expanded && e.exercises && (
-        <div style={{ borderTop: "1px solid #1a1a1a", padding: "10px 14px" }}>
+        <div style={{ borderTop: "1px solid #19263a", padding: "10px 14px" }}>
           {e.timing && (
-            <div style={{ fontSize: 9, color: "#3a8fc4", letterSpacing: 1, marginBottom: 10 }}>
+            <div style={{ fontSize: 11, color: "#3a8fc4", letterSpacing: 1, marginBottom: 10 }}>
               ⏱ {[
                 e.timing.alarm && `alarm ${e.timing.alarm}`,
                 e.timing.gymArrival && `gym ${e.timing.gymArrival}${minutesBetween(e.timing.alarm, e.timing.gymArrival) != null ? ` (+${minutesBetween(e.timing.alarm, e.timing.gymArrival)}m)` : ""}`,
@@ -2729,14 +2730,14 @@ function WorkoutHistoryCard({ entry: e, onDelete }) {
             if (!filledSets.length) return null;
             return (
               <div key={i} style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 9, letterSpacing: 2, color: "#ff4d00", textTransform: "uppercase", marginBottom: 6 }}>{ex.name}</div>
+                <div style={{ fontSize: 11, letterSpacing: 1, color: "#4088ff", textTransform: "uppercase", marginBottom: 6 }}>{ex.name}</div>
                 <div style={{ display: "grid", gridTemplateColumns: "20px 1fr 1fr", gap: 4 }}>
-                  <span style={{ fontSize: 7, color: "#777" }}>#</span>
-                  <span style={{ fontSize: 7, color: "#777", letterSpacing: 1 }}>REPS</span>
-                  <span style={{ fontSize: 7, color: "#777", letterSpacing: 1 }}>LBS</span>
+                  <span style={{ fontSize: 11, color: "#9eaec9" }}>#</span>
+                  <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1 }}>REPS</span>
+                  <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1 }}>LBS</span>
                   {filledSets.map((s, j) => (
                     <Fragment key={j}>
-                      <span style={{ fontSize: 9, color: "#888" }}>{j + 1}</span>
+                      <span style={{ fontSize: 11, color: "#afbed3" }}>{j + 1}</span>
                       <span style={{ fontSize: 11, color: "#ccc", fontWeight: 600 }}>{s.reps || "—"}</span>
                       <span style={{ fontSize: 11, color: "#ccc", fontWeight: 600 }}>{s.weight || "—"}</span>
                     </Fragment>
@@ -2783,36 +2784,36 @@ function WhatsNext({ history, onSelect }) {
   const top2 = strengthScores.slice(0, 2);
 
   return (
-    <div style={{ ...g.card, padding: "14px 16px", marginBottom: 16, background: "#0a1a0a", border: "1px solid #1a3a1a" }}>
-      <div style={{ fontSize: 8, letterSpacing: 3, color: "#3a9e4f", textTransform: "uppercase", marginBottom: 12 }}>◈ Recommended Today</div>
+    <div style={{ ...g.card, padding: "14px 16px", marginBottom: 16, background: "#10233d", border: "1px solid #083e37" }}>
+      <div style={{ fontSize: 11, letterSpacing: 1, color: "#43d9b1", textTransform: "uppercase", marginBottom: 12 }}>Recommended today</div>
       {top2.map((rec, idx) => (
         <div key={rec.type} onClick={() => onSelect(rec.type)}
-          style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 8, cursor: "pointer", background: idx === 0 ? "#0f2a0f" : "#141414", border: `1px solid ${idx === 0 ? "#1a4a1a" : "#1a1a1a"}`, marginBottom: 8 }}>
+          style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 8, cursor: "pointer", background: idx === 0 ? "#123868" : "#101621", border: `1px solid ${idx === 0 ? "#1a4a1a" : "#19263a"}`, marginBottom: 8 }}>
           <span style={{ fontSize: idx === 0 ? 26 : 20 }}>{ICON[rec.type]}</span>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: idx === 0 ? 13 : 11, fontWeight: 700, color: idx === 0 ? "#e8e0d5" : "#888", letterSpacing: 2, textTransform: "uppercase" }}>{rec.type}</div>
-            <div style={{ fontSize: 8, color: "#888", marginTop: 2 }}>
+            <div style={{ fontSize: idx === 0 ? 13 : 11, fontWeight: 700, color: idx === 0 ? "#eff5ff" : "#afbed3", letterSpacing: 1, textTransform: "uppercase" }}>{rec.type}</div>
+            <div style={{ fontSize: 11, color: "#afbed3", marginTop: 2 }}>
               {rec.daysSince === null ? "Never trained" : rec.daysSince === 0 ? "Trained today" : `${rec.daysSince}d ago`}
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3 }}>
-            <span style={{ fontSize: 7, color: rec.ready ? "#3a9e4f" : "#c49a1a", border: `1px solid ${rec.ready ? "#1a4020" : "#3a2a00"}`, borderRadius: 3, padding: "2px 5px", letterSpacing: 1 }}>{rec.ready ? "READY" : "ALMOST"}</span>
-            <span style={{ fontSize: 9, color: "#777" }}>→</span>
+            <span style={{ fontSize: 11, color: rec.ready ? "#43d9b1" : "#e5ab4a", border: `1px solid ${rec.ready ? "#0b433e" : "#3a2a00"}`, borderRadius: 3, padding: "2px 5px", letterSpacing: 1 }}>{rec.ready ? "READY" : "ALMOST"}</span>
+            <span style={{ fontSize: 11, color: "#9eaec9" }}>→</span>
           </div>
         </div>
       ))}
       {/* Run status line */}
       {runScore && (
         <div onClick={() => onSelect("run")}
-          style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderRadius: 8, cursor: "pointer", background: "#0a0a0f", border: `1px solid ${runScore.ready ? "#1a2a3a" : "#111"}`, marginTop: 0 }}>
+          style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderRadius: 8, cursor: "pointer", background: "#0a0a0f", border: `1px solid ${runScore.ready ? "#1a2a3a" : "#0c1423"}`, marginTop: 0 }}>
           <span style={{ fontSize: 16 }}>⚡</span>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "#666", letterSpacing: 2, textTransform: "uppercase" }}>RUN</div>
-            <div style={{ fontSize: 8, color: "#777", marginTop: 1 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, color: "#8ea3c0", letterSpacing: 1, textTransform: "uppercase" }}>RUN</div>
+            <div style={{ fontSize: 11, color: "#9eaec9", marginTop: 1 }}>
               {runScore.daysSince === null ? "No runs logged" : runScore.daysSince === 0 ? "Ran today" : `Last run ${runScore.daysSince}d ago · target every 4-5d`}
             </div>
           </div>
-          <span style={{ fontSize: 7, color: runScore.ready ? "#3a8fc4" : "#666", border: `1px solid ${runScore.ready ? "#0d2a3d" : "#1a1a1a"}`, borderRadius: 3, padding: "2px 5px", letterSpacing: 1 }}>
+          <span style={{ fontSize: 11, color: runScore.ready ? "#3a8fc4" : "#8ea3c0", border: `1px solid ${runScore.ready ? "#0d2a3d" : "#19263a"}`, borderRadius: 3, padding: "2px 5px", letterSpacing: 1 }}>
             {runScore.daysSince === null ? "—" : runScore.ready ? "RUN TODAY" : `${runScore.daysSince}D`}
           </span>
         </div>
@@ -2900,7 +2901,7 @@ Keep it under 200 words. Be a tough but fair coach.`;
       {/* Week selector */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
         <button onClick={() => { setWeekOffset(w => w - 1); setAnalysis(null); }} style={{ ...g.ghost, padding: "6px 10px", fontSize: 11 }}>←</button>
-        <span style={{ fontSize: 10, color: "#888", letterSpacing: 2, textTransform: "uppercase" }}>{weekLabel}</span>
+        <span style={{ fontSize: 10, color: "#afbed3", letterSpacing: 1, textTransform: "uppercase" }}>{weekLabel}</span>
         <button onClick={() => { setWeekOffset(w => Math.min(0, w + 1)); setAnalysis(null); }} style={{ ...g.ghost, padding: "6px 10px", fontSize: 11, opacity: weekOffset >= 0 ? 0.3 : 1 }}>→</button>
       </div>
 
@@ -2913,16 +2914,16 @@ Keep it under 200 words. Be a tough but fair coach.`;
           ["SLEEP", avgSleep || "—", "avg score"],
         ].map(([label, val, sub]) => (
           <div key={label} style={{ ...g.card, padding: "10px 6px", textAlign: "center" }}>
-            <div style={{ fontSize: 18, fontWeight: 700, color: "#ff4d00", fontFamily: "'DM Mono', monospace" }}>{val}</div>
-            <div style={{ fontSize: 7, letterSpacing: 1, color: "#888", textTransform: "uppercase", marginTop: 2 }}>{label}</div>
-            <div style={{ fontSize: 7, color: "#666", marginTop: 1 }}>{sub}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "#4088ff", fontFamily: "RepSans, system-ui, sans-serif" }}>{val}</div>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginTop: 2 }}>{label}</div>
+            <div style={{ fontSize: 11, color: "#8ea3c0", marginTop: 1 }}>{sub}</div>
           </div>
         ))}
       </div>
 
       {/* Day grid */}
       <div style={{ ...g.card, padding: "12px 14px", marginBottom: 12 }}>
-        <div style={{ fontSize: 8, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginBottom: 8 }}>Week at a Glance</div>
+        <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 8 }}>Week at a Glance</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
           {["M","T","W","T","F","S","S"].map((d, i) => {
             const day = new Date(mon);
@@ -2934,11 +2935,11 @@ Keep it under 200 words. Be a tough but fair coach.`;
             const isFuture = day > new Date();
             return (
               <div key={i} style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 7, color: isToday ? "#ff4d00" : "#777", marginBottom: 3 }}>{d}</div>
-                <div style={{ height: 28, borderRadius: 4, background: isFuture ? "#141414" : hasWorkout ? "#ff4d00" : hasSleep ? "#0d2a3d" : "#1c1c1c", border: `1px solid ${isToday ? "#ff4d00" : "#1a1a1a"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ fontSize: 11, color: isToday ? "#4088ff" : "#9eaec9", marginBottom: 3 }}>{d}</div>
+                <div style={{ height: 28, borderRadius: 4, background: isFuture ? "#101621" : hasWorkout ? "#4088ff" : hasSleep ? "#0d2a3d" : "#202e43", border: `1px solid ${isToday ? "#4088ff" : "#19263a"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   {!isFuture && <span style={{ fontSize: 10 }}>{hasWorkout ? "💪" : hasSleep ? "😴" : ""}</span>}
                 </div>
-                <div style={{ fontSize: 7, color: "#666", marginTop: 2 }}>{day.getDate()}</div>
+                <div style={{ fontSize: 11, color: "#8ea3c0", marginTop: 2 }}>{day.getDate()}</div>
               </div>
             );
           })}
@@ -2947,13 +2948,13 @@ Keep it under 200 words. Be a tough but fair coach.`;
 
       {/* AI Scorecard */}
       <button onClick={runAnalysis} disabled={loading}
-        style={{ ...g.primary, width: "100%", marginBottom: 12, background: loading ? "#1a1a1a" : "#ff4d00", fontSize: 10, letterSpacing: 2 }}>
+        style={{ ...g.primary, width: "100%", marginBottom: 12, background: loading ? "#19263a" : "#4088ff", fontSize: 10, letterSpacing: 1 }}>
         {loading ? "⟳ GENERATING SCORECARD…" : "⚡ GENERATE WEEKLY SCORECARD"}
       </button>
 
       {analysis && (
         <div style={{ ...g.card, padding: "16px" }}>
-          <div style={{ fontSize: 8, letterSpacing: 3, color: "#ff4d00", textTransform: "uppercase", marginBottom: 10 }}>⚡ Weekly Scorecard · {weekLabel}</div>
+          <div style={{ fontSize: 11, letterSpacing: 1, color: "#4088ff", textTransform: "uppercase", marginBottom: 10 }}>⚡ Weekly Scorecard · {weekLabel}</div>
           <div style={{ fontSize: 12, color: "#ccc", lineHeight: 1.9, whiteSpace: "pre-wrap" }}>{analysis}</div>
         </div>
       )}
@@ -3099,15 +3100,15 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
   return (
     <div style={g.page}>
       {/* View toggle */}
-      <div style={{ display: "flex", gap: 6, marginBottom: 16, flexWrap: "wrap" }}>
+      <div style={{ display: "grid", gridTemplateColumns:"repeat(3,1fr)", gap: 6, marginBottom: 16 }}>
         {["insights", "log", "prs", "names", "heatmap", "scorecard"].map(v => (
           <button key={v} onClick={() => setView(v)} style={{
             flex: 1, padding: "8px 0", borderRadius: 8, cursor: "pointer", minWidth: 48,
-            fontFamily: "'DM Mono', monospace", fontSize: 7, letterSpacing: 1, textTransform: "uppercase",
-            border: `1px solid ${view === v ? "#ff4d00" : "#2a2a2a"}`,
-            background: view === v ? "#ff4d00" : "#1c1c1c",
-            color: view === v ? "#fff" : "#777", fontWeight: view === v ? 700 : 400
-          }}>{v === "names" ? "NAMES" : v === "insights" ? "OVERVIEW" : v === "progress" ? "AI ✦" : v === "heatmap" ? "MAP ◈" : v === "scorecard" ? "WEEK ⚡" : v === "prs" ? "PR 🏆" : "LOG"}</button>
+            fontFamily: "RepSans, system-ui, sans-serif", fontSize: 11, letterSpacing: 1, textTransform: "uppercase",
+            border: `1px solid ${view === v ? "#4088ff" : "#314259"}`,
+            background: view === v ? "#1553df" : "#202e43",
+            color: view === v ? "#fff" : "#9eaec9", fontWeight: view === v ? 700 : 400
+          }}>{v === "names" ? "NAMES" : v === "insights" ? "OVERVIEW" : v === "progress" ? "AI ✦" : v === "heatmap" ? "MAP" : v === "scorecard" ? "WEEK" : v === "prs" ? "PR" : "LOG"}</button>
         ))}
       </div>
 
@@ -3117,31 +3118,31 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
           <div style={{ ...g.card,padding:14 }}>
             <div style={g.label}>Past 28 days · Recorded training</div>
             <div style={{display:"flex",gap:24}}>
-              <div><b style={{fontSize:24,color:"#fff"}}>{recentTraining.sessions}</b><div style={{fontSize:9,color:"#888"}}>SESSIONS</div></div>
-              <div><b style={{fontSize:24,color:"#fff"}}>{recentTraining.recordedSets}</b><div style={{fontSize:9,color:"#888"}}>RECORDED SETS</div></div>
+              <div><b style={{fontSize:24,color:"#fff"}}>{recentTraining.sessions}</b><div style={{fontSize: 11,color:"#afbed3"}}>SESSIONS</div></div>
+              <div><b style={{fontSize:24,color:"#fff"}}>{recentTraining.recordedSets}</b><div style={{fontSize: 11,color:"#afbed3"}}>RECORDED SETS</div></div>
             </div>
             {Object.entries(recentTraining.setsByWorkoutType).sort((a,b)=>b[1]-a[1]).map(([kind,n])=>(
               <div key={kind} style={{display:"flex",justifyContent:"space-between",padding:"9px 0",borderBottom:"1px solid #262626",fontSize:11}}>
-                <span style={{textTransform:"uppercase",color:"#aaa"}}>{kind}</span><span style={{color:"#ff4d00"}}>{n} sets</span>
+                <span style={{textTransform:"uppercase",color:"#c0cfe6"}}>{kind}</span><span style={{color:"#4088ff"}}>{n} sets</span>
               </div>
             ))}
-            <div style={{fontSize:10,color:"#777",lineHeight:1.6,marginTop:10}}>Sets are grouped by workout category. They are not direct hard sets per anatomical muscle group.</div>
+            <div style={{fontSize:10,color:"#9eaec9",lineHeight:1.6,marginTop:10}}>Sets are grouped by workout category. They are not direct hard sets per anatomical muscle group.</div>
           </div>
           <div style={{ ...g.card,padding:14 }}>
             <div style={g.label}>Exercise progression</div>
             <select aria-label="Exercise to analyze" value={selectedInsight} onChange={e=>setInsightExercise(e.target.value)}
-              style={{width:"100%",background:"#111",border:"1px solid #333",padding:12,color:"#eee",borderRadius:6}}>
+              style={{width:"100%",background:"#0c1423",border:"1px solid #35445b",padding:12,color:"#eee",borderRadius:6}}>
               {insightNames.map(name=><option key={name} value={name}>{name}</option>)}
             </select>
             {exerciseTrend.length>0?(
               <div style={{marginTop:12}}>
                 <div style={{display:"flex",gap:8,marginBottom:12}}>
-                  {[30,90].map(days=><button key={days} style={{...g.ghost,flex:1,color:trendDays===days?"#ff4d00":"#aaa",borderColor:trendDays===days?"#ff4d00":"#333"}} onClick={()=>setTrendDays(days)}>{days} DAYS</button>)}
+                  {[30,90].map(days=><button key={days} style={{...g.ghost,flex:1,color:trendDays===days?"#4088ff":"#c0cfe6",borderColor:trendDays===days?"#4088ff":"#35445b"}} onClick={()=>setTrendDays(days)}>{days} DAYS</button>)}
                 </div>
                 <div style={{display:"flex",gap:8,marginBottom:10}}>
                   {[["estimated1RM","Estimated 1RM"],["topWeight","Working Weight"]].map(([metric,label])=>
                     <button key={metric} onClick={()=>setTrendMetric(metric)} style={{...g.ghost,flex:1,
-                      color:trendMetric===metric?"#ff4d00":"#aaa",borderColor:trendMetric===metric?"#ff4d00":"#333"}}>{label}</button>)}
+                      color:trendMetric===metric?"#4088ff":"#c0cfe6",borderColor:trendMetric===metric?"#4088ff":"#35445b"}}>{label}</button>)}
                 </div>
                 <div style={{fontSize:10,color:"#bbb",marginBottom:8}}>{trendMetric==="topWeight" ? "Heaviest recorded working set · lb" : "Estimated 1-rep max (e1RM) · lb"}</div>
                 {exerciseTrend.length>1&&(()=>{
@@ -3162,55 +3163,55 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
                     {Array.from({length:tickCount+1},(_,i)=>{
                       const v=lo+(hi-lo)*i/tickCount, yy=y(v);
                       return <g key={i}>
-                        <line x1={left} y1={yy} x2={right} y2={yy} stroke="#303030" strokeWidth="1"/>
-                        <text x={left-7} y={yy+4} fill="#aaa" fontSize="10" textAnchor="end">{Math.round(v)}</text>
+                        <line x1={left} y1={yy} x2={right} y2={yy} stroke="#304158" strokeWidth="1"/>
+                        <text x={left-7} y={yy+4} fill="#c0cfe6" fontSize="10" textAnchor="end">{Math.round(v)}</text>
                       </g>;
                     })}
-                    <polyline points={points} fill="none" stroke="#ff4d00" strokeWidth="2.5"/>
-                    {vals.map((v,i)=><circle key={i} cx={x(i)} cy={y(v)} r="3.5" fill="#ff4d00"/>)}
-                    <text x={left} y="150" fill="#aaa" fontSize="10" textAnchor="start">{xDate(0)}</text>
-                    {vals.length>2&&<text x={(left+right)/2} y="150" fill="#888" fontSize="10" textAnchor="middle">{xDate(Math.floor((vals.length-1)/2))}</text>}
-                    <text x={right} y="150" fill="#aaa" fontSize="10" textAnchor="end">{xDate(vals.length-1)}</text>
+                    <polyline points={points} fill="none" stroke="#4088ff" strokeWidth="2.5"/>
+                    {vals.map((v,i)=><circle key={i} cx={x(i)} cy={y(v)} r="3.5" fill="#4088ff"/>)}
+                    <text x={left} y="150" fill="#c0cfe6" fontSize="10" textAnchor="start">{xDate(0)}</text>
+                    {vals.length>2&&<text x={(left+right)/2} y="150" fill="#afbed3" fontSize="10" textAnchor="middle">{xDate(Math.floor((vals.length-1)/2))}</text>}
+                    <text x={right} y="150" fill="#c0cfe6" fontSize="10" textAnchor="end">{xDate(vals.length-1)}</text>
                   </svg>;
                 })()}
-                {trendMetric==="topWeight" && <p style={{fontSize:10,color:"#888",lineHeight:1.6}}>Working weight is the heaviest load recorded in that workout, regardless of reps. Compare the repetitions below before interpreting changes as strength gains.</p>}
+                {trendMetric==="topWeight" && <p style={{fontSize:10,color:"#afbed3",lineHeight:1.6}}>Working weight is the heaviest load recorded in that workout, regardless of reps. Compare the repetitions below before interpreting changes as strength gains.</p>}
                 {exerciseTrend.map((point,i)=>(
-                  <div key={i} style={{display:"grid",gridTemplateColumns:"1fr 70px 90px",fontSize:11,padding:"9px 0",borderBottom:"1px solid #252525"}}>
-                    <span style={{color:"#aaa"}}>{point.date}</span>
+                  <div key={i} style={{display:"grid",gridTemplateColumns:"1fr 70px 90px",fontSize:11,padding:"9px 0",borderBottom:"1px solid #25334b"}}>
+                    <span style={{color:"#c0cfe6"}}>{point.date}</span>
                     <span>{point.topWeight} lb</span>
-                    <span style={{color:"#ff4d00"}}>e1RM {point.estimated1RM}</span>
+                    <span style={{color:"#4088ff"}}>e1RM {point.estimated1RM}</span>
                   </div>
                 ))}
-                <div style={{padding:"12px 0",fontSize:11,lineHeight:1.7,color:"#aaa"}}>
+                <div style={{padding:"12px 0",fontSize:11,lineHeight:1.7,color:"#c0cfe6"}}>
                   <strong style={{color:"#eee"}}>What is e1RM?</strong> Estimated one-repetition maximum: the weight you might lift for one rep, calculated from an actual set using the Epley formula:
                   <div style={{color:"#ff8a55",marginTop:5}}>e1RM = weight × (1 + reps ÷ 30)</div>
                   Example: 265 lb × 12 reps = 371 lb estimated 1RM. This is <strong>not</strong> a tested max; estimates become less reliable at high reps or on assisted/plate-loaded machines. Compare trends on the same equipment and with consistent technique.
                 </div>
                 {suggestedTarget&&<div style={{background:"#121d14",padding:12,borderRadius:6,color:"#85c792",fontSize:11,lineHeight:1.7}}>NEXT SESSION: {suggestedTarget.recommendation}</div>}
               </div>
-            ):<p style={{color:"#888",fontSize:11}}>No weighted sets available for this exercise yet.</p>}
+            ):<p style={{color:"#afbed3",fontSize:11}}>No weighted sets available for this exercise yet.</p>}
           </div>
         </div>
       )}
 
       {view === "names" && <div style={{...g.card,padding:14}}>
         <div style={g.label}>Manage Exercise Names</div>
-        <div style={{fontSize:11,color:"#aaa",lineHeight:1.7,marginBottom:14}}>Confirm two labels represent exactly the same equipment and movement. This changes analytics only, never your original saved workout.</div>
+        <div style={{fontSize:11,color:"#c0cfe6",lineHeight:1.7,marginBottom:14}}>Confirm two labels represent exactly the same equipment and movement. This changes analytics only, never your original saved workout.</div>
         <div style={{fontSize:10,color:"#999",marginBottom:5}}>NAME TO CONSOLIDATE</div>
-        <select aria-label="Name to consolidate" value={mergeFrom} onChange={e=>setMergeFrom(e.target.value)} style={{width:"100%",padding:10,marginBottom:12,background:"#111",color:"#eee"}}>
+        <select aria-label="Name to consolidate" value={mergeFrom} onChange={e=>setMergeFrom(e.target.value)} style={{width:"100%",padding:10,marginBottom:12,background:"#0c1423",color:"#eee"}}>
           <option value="">Choose original name</option>{rawNames.map(n=><option key={n}>{n}</option>)}
         </select>
         <div style={{fontSize:10,color:"#999",marginBottom:5}}>CANONICAL NAME (SAME EXERCISE)</div>
-        <select aria-label="Canonical exercise" value={mergeTo} onChange={e=>setMergeTo(e.target.value)} style={{width:"100%",padding:10,marginBottom:12,background:"#111",color:"#eee"}}>
+        <select aria-label="Canonical exercise" value={mergeTo} onChange={e=>setMergeTo(e.target.value)} style={{width:"100%",padding:10,marginBottom:12,background:"#0c1423",color:"#eee"}}>
           <option value="">Choose canonical name</option>{insightNames.map(n=><option key={n}>{n}</option>)}
         </select>
         <button style={g.primary} disabled={!mergeFrom||!mergeTo||normalizeName(mergeFrom)===normalizeName(mergeTo)}
          onClick={()=>{saveAliases({...aliases,[normalizeName(mergeFrom)]:mergeTo});setMergeFrom("");setMergeTo("");}}>CONFIRM MATCH</button>
-        {Object.entries(aliases).map(([k,v])=><div key={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"8px 0",borderBottom:"1px solid #333",fontSize:10}}>
+        {Object.entries(aliases).map(([k,v])=><div key={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"8px 0",borderBottom:"1px solid #35445b",fontSize:10}}>
           <span>{rawNames.find(n=>normalizeName(n)===k)||k} → {v}</span>
           <button style={g.ghost} onClick={()=>{const next={...aliases};delete next[k];saveAliases(next);}}>UNDO</button>
         </div>)}
-        <p style={{fontSize:10,color:"#777"}}>Mappings are stored on this device. They do not yet sync across devices.</p>
+        <p style={{fontSize:10,color:"#9eaec9"}}>Mappings are stored on this device. They do not yet sync across devices.</p>
       </div>}
 
       {/* PR VIEW */}
@@ -3235,37 +3236,37 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
 
         if (types.length === 0) return (
           <div style={{ ...g.card, padding: "20px", textAlign: "center" }}>
-            <div style={{ fontSize: 11, color: "#888" }}>No workout data yet. Log some sessions to see your PRs.</div>
+            <div style={{ fontSize: 11, color: "#afbed3" }}>No workout data yet. Log some sessions to see your PRs.</div>
           </div>
         );
 
         return (
           <div>
-            <div style={{ fontSize: 8, letterSpacing: 2, color: "#888", textTransform: "uppercase", marginBottom: 12 }}>All-Time Personal Records</div>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#afbed3", textTransform: "uppercase", marginBottom: 12 }}>All-Time Personal Records</div>
             {types.map(type => (
               <div key={type} style={{ ...g.card, overflow: "hidden", marginBottom: 12 }}>
                 <button type="button" aria-expanded={!!expandedPrGroups[type]}
                   onClick={() => setExpandedPrGroups(prev => ({...prev,[type]:!prev[type]}))}
-                  style={{ width:"100%", background:"#181818", padding:"13px 14px", display:"flex", alignItems:"center", gap:8, border:0, cursor:"pointer", color:"#ddd", fontFamily:"inherit", textAlign:"left" }}>
+                  style={{ width:"100%", background:"#142036", padding:"13px 14px", display:"flex", alignItems:"center", gap:8, border:0, cursor:"pointer", color:"#ddd", fontFamily:"inherit", textAlign:"left" }}>
                   <span style={{ fontSize: 14 }}>{ICON[type] || "💪"}</span>
-                  <span style={{ fontSize: 10, letterSpacing: 2, textTransform: "uppercase", flex:1 }}>{type}</span>
-                  <span style={{fontSize:9,color:"#888"}}>{byType[type].length} exercises</span>
-                  <span aria-hidden="true" style={{fontSize:16,color:"#ff4d00"}}>{expandedPrGroups[type] ? "▴" : "▾"}</span>
+                  <span style={{ fontSize: 10, letterSpacing: 1, textTransform: "uppercase", flex:1 }}>{type}</span>
+                  <span style={{fontSize: 11,color:"#afbed3"}}>{byType[type].length} exercises</span>
+                  <span aria-hidden="true" style={{fontSize:16,color:"#4088ff"}}>{expandedPrGroups[type] ? "▴" : "▾"}</span>
                 </button>
                 {expandedPrGroups[type] && <div style={{ padding: "8px 14px" }}>
                   {/* Header */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 60px 50px 50px", gap: 8, marginBottom: 6, paddingBottom: 6, borderBottom: "1px solid #1c1c1c" }}>
-                    <span style={{ fontSize: 7, color: "#777", letterSpacing: 1, textTransform: "uppercase" }}>Exercise</span>
-                    <span style={{ fontSize: 7, color: "#777", letterSpacing: 1, textTransform: "uppercase", textAlign: "right" }}>Max Wt</span>
-                    <span style={{ fontSize: 7, color: "#777", letterSpacing: 1, textTransform: "uppercase", textAlign: "right" }}>Max Reps</span>
-                    <span style={{ fontSize: 7, color: "#777", letterSpacing: 1, textTransform: "uppercase", textAlign: "right" }}>Date</span>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 60px 50px 50px", gap: 8, marginBottom: 6, paddingBottom: 6, borderBottom: "1px solid #202e43" }}>
+                    <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1, textTransform: "uppercase" }}>Exercise</span>
+                    <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1, textTransform: "uppercase", textAlign: "right" }}>Max Wt</span>
+                    <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1, textTransform: "uppercase", textAlign: "right" }}>Max Reps</span>
+                    <span style={{ fontSize: 11, color: "#9eaec9", letterSpacing: 1, textTransform: "uppercase", textAlign: "right" }}>Date</span>
                   </div>
                   {byType[type].map((pr, i) => (
-                    <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 60px 50px 50px", gap: 8, paddingBottom: 7, marginBottom: 7, borderBottom: i < byType[type].length - 1 ? "1px solid #181818" : "none", alignItems: "center" }}>
-                      <span style={{ fontSize: 10, color: "#ccc" }}>{pr.name}<span style={{display:"block",fontSize:8,color:"#888",marginTop:3}}>Best e1RM {pr.bestEstimated1RM || "—"} lb · {pr.bestEstimatedSet ? `${pr.bestEstimatedSet.weight} × ${pr.bestEstimatedSet.reps}` : "—"}</span></span>
-                      <span style={{ fontSize: 11, color: "#ff4d00", fontWeight: 700, textAlign: "right", fontFamily: "'DM Mono', monospace" }}>{pr.maxWeight > 0 ? `${pr.maxWeight}` : "—"}</span>
-                      <span style={{ fontSize: 10, color: "#888", textAlign: "right" }}>{pr.maxReps > 0 ? pr.maxReps : "—"}</span>
-                      <span style={{ fontSize: 8, color: "#777", textAlign: "right" }}>{pr.date ? pr.date.replace(/\/\d{4}/, "") : "—"}</span>
+                    <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 60px 50px 50px", gap: 8, paddingBottom: 7, marginBottom: 7, borderBottom: i < byType[type].length - 1 ? "1px solid #142036" : "none", alignItems: "center" }}>
+                      <span style={{ fontSize: 10, color: "#ccc" }}>{pr.name}<span style={{display:"block",fontSize: 11,color:"#afbed3",marginTop:3}}>Best e1RM {pr.bestEstimated1RM || "—"} lb · {pr.bestEstimatedSet ? `${pr.bestEstimatedSet.weight} × ${pr.bestEstimatedSet.reps}` : "—"}</span></span>
+                      <span style={{ fontSize: 11, color: "#4088ff", fontWeight: 700, textAlign: "right", fontFamily: "RepSans, system-ui, sans-serif" }}>{pr.maxWeight > 0 ? `${pr.maxWeight}` : "—"}</span>
+                      <span style={{ fontSize: 10, color: "#afbed3", textAlign: "right" }}>{pr.maxReps > 0 ? pr.maxReps : "—"}</span>
+                      <span style={{ fontSize: 11, color: "#9eaec9", textAlign: "right" }}>{pr.date ? pr.date.replace(/\/\d{4}/, "") : "—"}</span>
                     </div>
                   ))}
                 </div>}
@@ -3281,40 +3282,40 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
           <span style={g.label}>AI Coach — Select Workout</span>
           {workoutTypes.length === 0 && (
             <div style={{ ...g.card, padding: "20px 16px", textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#888", lineHeight: 1.8 }}>Log at least 3 sessions of any workout type to unlock AI progress analysis.</div>
+              <div style={{ fontSize: 11, color: "#afbed3", lineHeight: 1.8 }}>Log at least 3 sessions of any workout type to unlock AI progress analysis.</div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 16 }}>
             {workoutTypes.map(t => (
               <button key={t} onClick={() => runAnalysis(t)} style={{
-                background: progressType === t ? "#1c1008" : "#1c1c1c",
-                border: `1px solid ${progressType === t ? "#ff4d00" : "#1e1e1e"}`,
-                color: "#e8e0d5", padding: "14px 10px", borderRadius: 10, cursor: "pointer",
-                fontFamily: "'DM Mono', monospace", fontSize: 10, letterSpacing: 2,
+                background: progressType === t ? "#102e5c" : "#202e43",
+                border: `1px solid ${progressType === t ? "#4088ff" : "#19263a"}`,
+                color: "#eff5ff", padding: "14px 10px", borderRadius: 10, cursor: "pointer",
+                fontFamily: "RepSans, system-ui, sans-serif", fontSize: 10, letterSpacing: 1,
                 textTransform: "uppercase", display: "flex", flexDirection: "column", alignItems: "center", gap: 6
               }}>
                 <span style={{ fontSize: 22 }}>{ICON[t]}</span>
                 {t}
-                <span style={{ fontSize: 8, color: "#888" }}>{history.filter(h => h.type === t).length} sessions</span>
+                <span style={{ fontSize: 11, color: "#afbed3" }}>{history.filter(h => h.type === t).length} sessions</span>
               </button>
             ))}
           </div>
 
           {loading && (
             <div style={{ ...g.card, padding: "24px 16px", textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#ff4d00", letterSpacing: 3, textTransform: "uppercase" }}>Analyzing…</div>
-              <div style={{ fontSize: 10, color: "#777", marginTop: 8 }}>Processing your training data</div>
+              <div style={{ fontSize: 11, color: "#4088ff", letterSpacing: 1, textTransform: "uppercase" }}>Analyzing…</div>
+              <div style={{ fontSize: 10, color: "#9eaec9", marginTop: 8 }}>Processing your training data</div>
             </div>
           )}
 
           {analysis && !loading && (
             <div style={{ ...g.card, padding: "18px 16px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, borderBottom: "1px solid #1e1e1e", paddingBottom: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, borderBottom: "1px solid #19263a", paddingBottom: 12 }}>
                 <span style={{ fontSize: 16 }}>{ICON[progressType]}</span>
-                <span style={{ fontSize: 9, letterSpacing: 3, color: "#ff4d00", textTransform: "uppercase" }}>{progressType} · AI Analysis</span>
+                <span style={{ fontSize: 11, letterSpacing: 1, color: "#4088ff", textTransform: "uppercase" }}>{progressType} · AI Analysis</span>
               </div>
               <div style={{ fontSize: 12, color: "#ccc", lineHeight: 1.9, whiteSpace: "pre-wrap" }}>{analysis}</div>
-              <button onClick={() => runAnalysis(progressType)} style={{ ...g.ghost, width: "100%", marginTop: 14, fontSize: 9 }}>↺ REFRESH ANALYSIS</button>
+              <button onClick={() => runAnalysis(progressType)} style={{ ...g.ghost, width: "100%", marginTop: 14, fontSize: 11 }}>↺ REFRESH ANALYSIS</button>
             </div>
           )}
         </div>
@@ -3338,7 +3339,7 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
           </div>
           {/* Export: share sheet / clipboard, built from in-memory data */}
           <div style={{ ...g.card, padding: "10px 12px", marginBottom: 16 }}>
-            <div style={{ fontSize: 9, color: "#888", letterSpacing: 1, marginBottom: 8 }}>EXPORT WORKOUTS <span style={{ color: "#666", letterSpacing: 0 }}>· CSV = one row per set · JSON = full sessions incl. runs</span></div>
+            <div style={{ fontSize: 11, color: "#afbed3", letterSpacing: 1, marginBottom: 8 }}>EXPORT WORKOUTS <span style={{ color: "#8ea3c0", letterSpacing: 0 }}>· CSV = one row per set · JSON = full sessions incl. runs</span></div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[
                 ["share-csv", "⇡ SHARE CSV", () => shareExport("csv")],
@@ -3347,17 +3348,17 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
                 ["copy-json", "⎘ COPY JSON", () => copyExport("json")],
               ].map(([key, label, fn]) => (
                 <button key={key} data-export={key} onClick={fn} disabled={!history.length}
-                  style={{ ...g.button, fontSize: 10, padding: "8px 10px", background: "#1a1a1a", color: "#ddd", border: "1px solid #333", opacity: history.length ? 1 : 0.4 }}>
+                  style={{ ...g.button, fontSize: 10, padding: "8px 10px", background: "#19263a", color: "#ddd", border: "1px solid #35445b", opacity: history.length ? 1 : 0.4 }}>
                   {label}
                 </button>
               ))}
             </div>
             {exportMsg && (
-              <div style={{ fontSize: 9, color: exportMsg.startsWith("✓") ? "#3a9e4f" : "#c0392b", marginTop: 8, lineHeight: 1.5 }}>{exportMsg}</div>
+              <div style={{ fontSize: 11, color: exportMsg.startsWith("✓") ? "#43d9b1" : "#f07972", marginTop: 8, lineHeight: 1.5 }}>{exportMsg}</div>
             )}
           </div>
           {filtered.length === 0 && (
-            <div style={{ textAlign: "center", color: "#777", fontSize: 11, marginTop: 40 }}>No entries found</div>
+            <div style={{ textAlign: "center", color: "#9eaec9", fontSize: 11, marginTop: 40 }}>No entries found</div>
           )}
           {filtered.map(e => {
             if (e._kind === "workout") return (
@@ -3366,17 +3367,17 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
             if (e._kind === "daily") return (
               <div key={e.id} style={{ ...g.card, padding: "12px 14px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: "#888" }}>DAILY</span>
+                  <span style={{ fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: "#afbed3" }}>DAILY</span>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <span style={g.badge}>{e.date}</span>
-                    <button onClick={() => deleteDaily(e.id)} style={{ background: "none", border: "1px solid #252525", color: "#888", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "'DM Mono', monospace" }}>✕</button>
+                    <button onClick={() => deleteDaily(e.id)} style={{ background: "none", border: "1px solid #25334b", color: "#afbed3", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "RepSans, system-ui, sans-serif" }}>✕</button>
                   </div>
                 </div>
-                <div style={{ fontSize: 10, color: "#666" }}>
+                <div style={{ fontSize: 10, color: "#8ea3c0" }}>
                   {e.steps && <span>↳ {parseInt(e.steps).toLocaleString()} steps · </span>}
                   ✦ {e.crunches || 0} · ◆ {e.planks || 0} · ▲ {e.pushups || 0}
-                  {e.stretches?.length > 0 && <span style={{ color: "#3a9e4f" }}> · 🧘 {e.stretches.join(", ")}</span>}
-                  {e.breathing && <span style={{ color: breathSecondsOf(e) >= BREATH_GOAL_SEC ? "#3a9e4f" : "#5a8dd6" }}> · ◫ {fmtMMSS(breathSecondsOf(e))} {BREATH_PROTOCOLS.find(p => p.key === e.breathProtocol)?.label || "breath"}</span>}
+                  {e.stretches?.length > 0 && <span style={{ color: "#43d9b1" }}> · 🧘 {e.stretches.join(", ")}</span>}
+                  {e.breathing && <span style={{ color: breathSecondsOf(e) >= BREATH_GOAL_SEC ? "#43d9b1" : "#5a8dd6" }}> · ◫ {fmtMMSS(breathSecondsOf(e))} {BREATH_PROTOCOLS.find(p => p.key === e.breathProtocol)?.label || "breath"}</span>}
                 </div>
               </div>
             );
@@ -3387,15 +3388,15 @@ Be direct, data-driven, specific. Use actual numbers from the data. Keep it unde
                 <div key={e.id} style={{ ...g.card, padding: "12px 14px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                     <div style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
-                      {e.sleepScore && <span style={{ fontSize: 16, fontWeight: 700, color: sc, fontFamily: "'DM Mono', monospace" }}>{e.sleepScore} <span style={{ fontSize: 7, color: sc, letterSpacing: 2 }}>SLEEP</span></span>}
-                      {e.readiness && <span style={{ fontSize: 16, fontWeight: 700, color: rc, fontFamily: "'DM Mono', monospace" }}>{e.readiness} <span style={{ fontSize: 7, color: rc, letterSpacing: 2 }}>READY</span></span>}
+                      {e.sleepScore && <span style={{ fontSize: 16, fontWeight: 700, color: sc, fontFamily: "RepSans, system-ui, sans-serif" }}>{e.sleepScore} <span style={{ fontSize: 11, color: sc, letterSpacing: 1 }}>SLEEP</span></span>}
+                      {e.readiness && <span style={{ fontSize: 16, fontWeight: 700, color: rc, fontFamily: "RepSans, system-ui, sans-serif" }}>{e.readiness} <span style={{ fontSize: 11, color: rc, letterSpacing: 1 }}>READY</span></span>}
                     </div>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       <span style={g.badge}>{e.date}</span>
-                      <button onClick={() => deleteSleep(e.id)} style={{ background: "none", border: "1px solid #252525", color: "#888", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "'DM Mono', monospace" }}>✕</button>
+                      <button onClick={() => deleteSleep(e.id)} style={{ background: "none", border: "1px solid #25334b", color: "#afbed3", padding: "3px 7px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "RepSans, system-ui, sans-serif" }}>✕</button>
                     </div>
                   </div>
-                  <div style={{ fontSize: 10, color: "#666" }}>
+                  <div style={{ fontSize: 10, color: "#8ea3c0" }}>
                     {e.hoursSlept && `◑ ${e.hoursSlept}h`}{e.rem && ` · ◎ ${e.rem}rem`}{e.heartRate && ` · ♡ ${e.heartRate}`}{e.hrv && ` · ∿ ${e.hrv}`}{e.jhSpread && ` · ⚖ ${parseFloat(e.jhSpread) > 0 ? "+" : ""}${e.jhSpread}`}
                   </div>
                 </div>
@@ -3476,26 +3477,24 @@ async function sbFetch(table, method, body = null, match = null) {
 function LockScreen({ onUnlock }) {
   const [value, setValue] = useState("");
   return (
-    <div style={{ minHeight: "100vh", background: "#141414", color: "#e8e0d5", fontFamily: "'DM Mono', monospace", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-      <div style={{ fontSize: 26, fontWeight: 700, color: "#ff4d00", letterSpacing: 6, marginBottom: 8 }}>REP</div>
-      <div style={{ fontSize: 9, letterSpacing: 3, color: "#888", textTransform: "uppercase", marginBottom: 28 }}>Enter passphrase</div>
+    <div id="rep-app" className="unlock">
+      <img src="/icon-192.png?v=2" width="94" height="94" alt="REP"/>
+      <h1>TRAINING LOG</h1>
+      <label htmlFor="pass">Enter your passphrase</label>
       <form style={{ width: "100%", maxWidth: 320 }} onSubmit={e => { e.preventDefault(); if (value.trim()) onUnlock(value.trim()); }}>
         {/* Hidden username gives iOS Keychain a credential to associate, so
             it offers to save the passphrase and autofills it via Face ID */}
         <input type="text" name="username" autoComplete="username" value="REP" readOnly
           style={{ position: "absolute", opacity: 0, height: 0, width: 0, border: "none", padding: 0 }} tabIndex={-1} />
         <input
-          type="password" name="password" autoComplete="current-password"
+          id="pass" type="password" name="password" autoComplete="current-password"
           autoFocus value={value} onChange={e => setValue(e.target.value)}
           placeholder="••••••••"
           style={{ ...g.input, fontSize: 16, textAlign: "center", marginBottom: 12, padding: "14px 12px" }}
         />
         <button type="submit" style={{ ...g.primary, opacity: value.trim() ? 1 : 0.4 }}>UNLOCK</button>
       </form>
-      <div style={{ fontSize: 8, color: "#666", letterSpacing: 1, marginTop: 16, textAlign: "center", lineHeight: 1.8 }}>
-        One-time per device · this is the APP_SECRET<br />set in Vercel environment variables
-      </div>
+      <p>REP remembers this device.</p>
     </div>
   );
 }
@@ -3511,16 +3510,9 @@ function getUserId() {
 }
 
 // ── ROOT ───────────────────────────────────────────────────────────────────
-const LiveWorkout = lazy(() => import("./session/Live.jsx"));
-const TAB_KEYS = ["live", "workout", "progress", "recovery", "daily", "sleep", "history"];
 export default function App() {
-  // A tapped reminder opens /?tab=daily etc.
-  const [tab, setTab] = useState(() => {
-    const t = new URLSearchParams(window.location.search).get("tab");
-    return t === "daily" || t === "sleep" ? "recovery" : t === "history" ? "progress" : TAB_KEYS.includes(t) ? t : "workout";
-  });
   const [loading, setLoading] = useState(true);
-  const [recoveryView,setRecoveryView] = useState("oura");
+  const [loadError,setLoadError] = useState(false);
   const userId = getUserId();
 
   const [history, setHistory] = useState([]);
@@ -3584,7 +3576,7 @@ export default function App() {
         setDailyLog(daily.map(r => r.data));
         setSleepLog(sleep.map(r => r.data));
       } catch(e) {
-        console.error("Load error", e);
+        setLoadError(true);
       }
       setLoading(false);
     }
@@ -3667,13 +3659,6 @@ export default function App() {
   const needsBreathing = breathSecondsOf(todayDaily) < BREATH_GOAL_SEC;
   const needsReminder = needsDailyLog || needsStretches || needsBreathing;
 
-  const TABS = [
-    { key: "workout", label: "WORKOUT", flex: 1.25 },
-    { key: "live", label: "LIVE", flex: 0.7 },
-    { key: "progress", label: "PROGRESS", flex: 1 },
-    { key: "recovery", label: "RECOVERY", flex: 1 },
-  ];
-
   if (locked) {
     return <LockScreen onUnlock={(secret) => {
       localStorage.setItem("rep_secret", secret);
@@ -3682,82 +3667,11 @@ export default function App() {
     }} />;
   }
 
-  return (
-    <>
-      <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-      <div style={{ minHeight: "100vh", background: "#141414", color: "#e8e0d5", fontFamily: "'DM Mono', monospace", paddingBottom: 72 }}>
-
-        {/* Header */}
-        <div style={{ background: "#141414", borderBottom: "1px solid #1c1c1c", padding: "16px 20px 0", position: "sticky", top: 0, zIndex: 20 }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14 }}>
-            <span style={{ fontSize: 15, letterSpacing: 6, color: "#ff4d00", fontWeight: 700 }}>REP</span>
-            <span style={{ fontSize: 9, letterSpacing: 2, color: "#777" }}>
-              {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase()}
-            </span>
-          </div>
-
-          {/* Tab pills */}
-          <div style={{ display: "flex", gap: 0, marginBottom: -1 }}>
-            {TABS.map(t => (
-              <button key={t.key} onClick={() => {
-                setTab(t.key);
-                const url=new URL(window.location.href);
-                url.searchParams.set("tab",t.key);
-                if(t.key!=="live")url.searchParams.delete("session");
-                window.history.replaceState(null,"",url);
-              }} style={{
-                flex: t.flex || 1,
-                background: "none", border: "none",
-                borderBottom: `2px solid ${tab === t.key ? "#ff4d00" : "transparent"}`,
-                color: tab === t.key ? "#e8e0d5" : "#666",
-                padding: "10px 0 12px",
-                fontFamily: "'DM Mono', monospace",
-                fontSize: t.key === "workout" ? 11 : 8,
-                letterSpacing: 3,
-                textTransform: "uppercase",
-                cursor: "pointer",
-                transition: "all 0.2s",
-                fontWeight: tab === t.key ? 700 : 400,
-                position: "relative",
-              }}>
-                {t.label}
-                {false && t.key === "daily" && needsReminder && (
-                  <span style={{ position: "absolute", top: 8, right: "calc(50% - 14px)", width: 5, height: 5, borderRadius: "50%", background: "#ff4d00", display: "inline-block" }} />
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Content */}
-        {loading ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "60vh", flexDirection: "column", gap: 16 }}>
-            <div style={{ fontSize: 11, letterSpacing: 4, color: "#ff4d00", textTransform: "uppercase" }}>Loading…</div>
-            <div style={{ fontSize: 10, color: "#777", letterSpacing: 2 }}>Syncing your data</div>
-          </div>
-        ) : (
-          <>
-            {tab === "live" && <Suspense fallback={<p>Loading session…</p>}><LiveWorkout apiFetch={apiFetch} history={history} setHistory={setHistory} /></Suspense>}
-            {tab === "workout" && <WorkoutTab history={history} setHistory={setHistory} saveEntry={saveWorkoutEntry} deleteEntry={deleteWorkoutEntry} dailyLog={dailyLog} setDailyLog={setDailyLog} saveDailyEntry={saveDailyEntry} updateDailyEntry={updateDailyEntry} sleepLog={sleepLog} needsReminder={needsReminder} needsDailyLog={needsDailyLog} needsStretches={needsStretches} needsBreathing={needsBreathing} onGoToDaily={() => {setTab("recovery");setRecoveryView("daily");}} onGoToHistory={() => setTab("progress")} />}
-            {tab === "recovery" && <div style={{margin:"12px 16px",padding:"12px 14px",background:"#1b1b1b",border:"1px solid #303030",borderRadius:8}}>
-              <div style={{fontSize:10,color:"#ff4d00",letterSpacing:2,marginBottom:8}}>CHATGPT CONNECTION SETUP</div>
-              <div style={{fontSize:11,color:"#aaa",marginBottom:10,lineHeight:1.6}}>Copy your REP account ID so Workout Goals can connect to your existing records. This is not your passphrase.</div>
-              <div style={{fontSize:12,color:"#ddd",marginBottom:10,userSelect:"text"}}>{userId}</div>
-              <button style={{...g.ghost,color:"#ff4d00",borderColor:"#ff4d00"}} onClick={async()=>{try{await navigator.clipboard.writeText(userId)}catch(e){window.prompt("Copy your REP account ID:",userId)}}}>COPY REP ACCOUNT ID</button>
-            </div>}
-            {tab === "recovery" && <div style={{display:"flex",gap:8,padding:"8px 16px"}}>
-              {[["oura","Oura · Sleep"],["daily","Steps & Routine"]].map(([key,label])=>(
-                <button key={key} onClick={()=>setRecoveryView(key)}
-                  style={{...g.ghost,flex:1,borderColor:recoveryView===key?"#ff4d00":"#303030",color:recoveryView===key?"#ff4d00":"#aaa"}}>{label}</button>
-              ))}
-            </div>}
-            {tab === "recovery" && recoveryView === "daily" && <DailyTab   dailyLog={dailyLog} setDailyLog={setDailyLog} saveEntry={saveDailyEntry} saveEntries={saveDailyEntries} updateEntry={updateDailyEntry} history={history} sleepLog={sleepLog} />}
-            {tab === "recovery" && recoveryView === "oura" && <SleepTab   sleepLog={sleepLog} setSleepLog={setSleepLog} saveEntry={saveSleepEntry} saveEntries={saveSleepEntries} updateEntry={updateSleepEntry} history={history} dailyLog={dailyLog} />}
-            {tab === "progress" && <HistoryTab history={history} setHistory={setHistory} deleteWorkout={deleteWorkoutEntry} dailyLog={dailyLog} setDailyLog={setDailyLog} deleteDaily={deleteDailyEntry} sleepLog={sleepLog} setSleepLog={setSleepLog} deleteSleep={deleteSleepEntry} />}
-          </>
-        )}
-      </div>
-    </>
-  );
+  return <Shell history={history} setHistory={setHistory} sleepLog={sleepLog} userId={userId}
+    apiFetch={apiFetch} loading={loading} error={loadError} tools={{
+      daily: go => <DailyTab   dailyLog={dailyLog} setDailyLog={setDailyLog} saveEntry={saveDailyEntry} saveEntries={saveDailyEntries} updateEntry={updateDailyEntry} history={history} sleepLog={sleepLog} />,
+      sleep: go => <SleepTab   sleepLog={sleepLog} setSleepLog={setSleepLog} saveEntry={saveSleepEntry} saveEntries={saveSleepEntries} updateEntry={updateSleepEntry} history={history} dailyLog={dailyLog} />,
+      history: go => <HistoryTab history={history} setHistory={setHistory} deleteWorkout={deleteWorkoutEntry} dailyLog={dailyLog} setDailyLog={setDailyLog} deleteDaily={deleteDailyEntry} sleepLog={sleepLog} setSleepLog={setSleepLog} deleteSleep={deleteSleepEntry} />,
+      workout: go => <WorkoutTab history={history} setHistory={setHistory} saveEntry={saveWorkoutEntry} deleteEntry={deleteWorkoutEntry} dailyLog={dailyLog} setDailyLog={setDailyLog} saveDailyEntry={saveDailyEntry} updateDailyEntry={updateDailyEntry} sleepLog={sleepLog} needsReminder={needsReminder} needsDailyLog={needsDailyLog} needsStretches={needsStretches} needsBreathing={needsBreathing} onGoToDaily={() => go('daily')} onGoToHistory={() => go('history')} />
+    }}/>;
 }
-
