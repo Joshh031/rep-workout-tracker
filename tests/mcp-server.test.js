@@ -85,3 +85,54 @@ test('actual signed OAuth read token cannot write; correct write token reaches c
   }
  }finally{globalThis.fetch=originalFetch;for(const k of keys){if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k]}}
 });
+
+test('an additional Google sign-in must match the approved, verified Gmail profile on a signed access token',async()=>{
+ const {authorizeMcp}=await import('../api/_oauth.js');
+ const vars=['REP_OAUTH_ISSUER','REP_OAUTH_AUDIENCE','REP_OAUTH_SUB','REP_OAUTH_JWKS_URL','REP_VERIFIED_GOOGLE_EMAIL'];
+ const saved=vars.map(k=>process.env[k]),original=globalThis.fetch;
+ const issuer='https://tenant.example/',audience='https://rep.example/secure',sub='google-oauth2|12345';
+ const email='example.test@gmail.com',profileUrl=issuer+'userinfo';
+ Object.assign(process.env,{REP_OAUTH_ISSUER:issuer,REP_OAUTH_AUDIENCE:audience,REP_OAUTH_SUB:'auth0|primary',REP_OAUTH_JWKS_URL:issuer+'keyset'});
+ delete process.env.REP_VERIFIED_GOOGLE_EMAIL;
+ const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+ const jwk={...publicKey.export({format:'jwk'}),kid:'profile-test',alg:'RS256',use:'sig'};
+ const make=(overrides={})=>{
+   const h=Buffer.from(JSON.stringify({alg:'RS256',kid:jwk.kid})).toString('base64url');
+   const p=Buffer.from(JSON.stringify({iss:issuer,aud:[audience,profileUrl],sub,scope:'openid email rep:read rep:write',exp:Math.floor(Date.now()/1000)+360, ...overrides})).toString('base64url');
+   return {headers:{authorization:'Bearer '+h+'.'+p+'.'+sign('sha256',Buffer.from(h+'.'+p),privateKey).toString('base64url')}};
+ };
+ let lookups=0,profile={sub,email,email_verified:true};
+ globalThis.fetch=async(url,options)=>{
+   if(url===issuer+'keyset')return Response.json({keys:[jwk]});
+   assert.equal(url,profileUrl);
+   assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');
+   assert.match(options.headers.Authorization,/^Bearer /);
+   lookups++;
+   return profile?Response.json(profile):new Response('',{status:503});
+ };
+ try{
+   const req=make();
+   assert.equal(await authorizeMcp(req),false);
+   process.env.REP_VERIFIED_GOOGLE_EMAIL=email;
+   assert.equal(await authorizeMcp(make({sub:'auth0|primary'})),true);
+   for(const override of [{sub:'auth0|unrelated'},{scope:'rep:read'},{aud:audience},{aud:[profileUrl]},{iss:'https://other.example/'},{exp:1}]){
+     assert.equal(await authorizeMcp(make(override)),false);
+   }
+   const bad=make();bad.headers.authorization=bad.headers.authorization.split('.').slice(0,2).join('.')+'.AA';
+   assert.equal(await authorizeMcp(bad),false);assert.equal(lookups,0);
+   const exact=profile;
+   for(profile of [null,{...exact,email_verified:false},{...exact,email:'unrelated@gmail.com'},{...exact,sub:'google-oauth2|54321'}]){
+     assert.equal(await authorizeMcp(req),false);
+   }
+   profile=exact;
+   assert.equal(await authorizeMcp(req),true);
+   assert.equal(await authorizeMcp(req,'rep:write'),true);
+   assert.equal(lookups,5);
+   assert.equal(await authorizeMcp(make({scope:'openid email rep:read'}),'rep:write'),false);
+   process.env.REP_VERIFIED_GOOGLE_EMAIL='unrelated@gmail.com';
+   assert.equal(await authorizeMcp(req),false);
+ }finally{
+   globalThis.fetch=original;
+   vars.forEach((k,i)=>{if(saved[i]===undefined)delete process.env[k];else process.env[k]=saved[i]});
+ }
+});
