@@ -45,6 +45,7 @@ export default function Home({history,day,demo,apiFetch,go,focus}){
   const calves=split(week).Calves||[],glute=series(history.filter(w=>dateKey(w.date)<=day),'Glutes'),latest=glute.rows.at(-1);
   const blocks=days.map(d=>[sum(calves.filter(e=>e.date===d).map(e=>e.count)),d]).filter(([v])=>v);
   const rest=date<day&&!items.length,active=draft&&date===day;
+  const checked=active?draft.ex.flatMap(e=>e.s).filter(s=>s[2]).length:0;
   const head=active?draft.title.toUpperCase():items.length>1?'DAILY TOTAL':items.length?title(items[0]):rest?'NO WORKOUT':'READY TO TRAIN';
   const lines=[(demo?'REP · Demo':'REP')+' · '+dayLabel(days[0])+' – '+dayLabel(days[6]),stats.lifts+' lifts · '+stats.count+' sets · '+fmt(stats.load)+' lb',stats.runs+' runs · '+fmt(stats.miles)+' mi',
     ...week.slice().reverse().map(w=>dayLabel(dateKey(w.date))+' · '+title(w)+' · '+(isRun(w)?run(w).distance+' mi':totals([w]).count+' sets'))];
@@ -61,11 +62,11 @@ export default function Home({history,day,demo,apiFetch,go,focus}){
     <div className="hero">
       <div className="mast">
         {/BACK/.test(head)?<img className="anatomy" src={back} alt=""/>:<div className="stripes" aria-hidden="true"/>}
-        <div className="eyebrow cap"><Icon name={active?'Timer':items.length?'CircleCheck':'Activity'}/>{active?dayLabel(draft.key.split('_')[0],true):dayLabel(date,true)} · {active?'In progress':items.length?'Complete':rest?'No log':'Training'}</div>
+        <div className="eyebrow cap"><Icon name={active?'Timer':items.length?'CircleCheck':'Activity'}/>{active?dayLabel(draft.key.split('_')[0],true):dayLabel(date,true)} · {active?(checked?'In progress':'Planned · Not started'):items.length?'Complete':rest?'No log':'Training'}</div>
         <h1 className="display">{head.split(' + ').map((t,i)=><span className="words" key={i}>{i>0&&<span> + </span>}{t}</span>)}</h1>
-        <button className="onblue" onClick={()=>active?go('live',draft.key):items.length?details(!show):go('live',date+'_back',true)}>{active?'Resume workout':items.length?show?'Hide workout':'View workout':'Plan workout'}<Icon name="ArrowRight"/></button>
+        <button className="onblue" onClick={()=>active?go('live',draft.key):items.length?details(!show):go('live',date+'_back',true)}>{active?(checked?'Resume workout':'View plan'):items.length?show?'Hide workout':'View workout':'Plan workout'}<Icon name="ArrowRight"/></button>
       </div>
-      {active?<Stats values={[['Checked',draft.ex.flatMap(e=>e.s).filter(s=>s[2]).length],['Sets',sum(visibleCounts(draft))],['Plan',draft.scenario?.minutes?draft.scenario.minutes+' min':'Full']]}/>:
+      {active?<Stats values={[['Checked',checked],['Sets',sum(visibleCounts(draft))],['Plan',draft.scenario?.minutes?draft.scenario.minutes+' min':'Full']]}/>:
        items.length>0&&<Stats values={r?[['Miles',fmt(r.distance)],['Duration',r.duration],['Pace / mi',r.paceLabel]]:[['Sets',numbers.count],['Reps',fmt(numbers.reps)],['Lb lifted',fmt(numbers.load)]]}/>}
     </div>
     <div className="page">

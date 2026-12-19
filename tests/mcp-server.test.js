@@ -13,7 +13,7 @@ test('MCP exposes only protocol and tool descriptions before OAuth, without data
  globalThis.fetch=async()=>{requests++;throw Error('Discovery must not access data or JWKS')};
  try{
   const init=await run('POST',{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-11-25'}});
-  assert.equal(init.status,200);assert.equal(init.body.result.serverInfo.version,'1.2.0');
+  assert.equal(init.status,200);assert.equal(init.body.result.serverInfo.version,'1.3.0');
   const list=await run('POST',{jsonrpc:'2.0',id:2,method:'tools/list'});
   assert.deepEqual(list.body.result.tools.map(t=>t.name),['rep_get_workouts','rep_save_run','rep_save_workout','rep_start_session','rep_resume_session','rep_read_draft','rep_sync_draft','rep_finish_session']);
   for(const tool of list.body.result.tools)assert.ok(tool.securitySchemes.every(s=>s.type==='oauth2'));

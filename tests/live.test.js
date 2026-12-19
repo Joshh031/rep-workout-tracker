@@ -42,6 +42,17 @@ test('server binds user, resumes existing session on retry, preserves conflicts'
     assert.equal((await liveRequest('save',{snapshot:state,revision:1})).status,409);
   }finally{mock.restore()}
 });
+test('chat opens the read-only resume tool with editable draft controls',()=>{
+  const resume=liveTools.find(t=>t.name==='rep_resume_session');
+  const {uri,text}=resourceBody();
+  assert.equal(resume.annotations.readOnlyHint,true);
+  assert.deepEqual(resume.inputSchema.required,[]);
+  assert.equal(resume._meta.ui.resourceUri,uri);
+  assert.deepEqual(resume._meta['openai/ui'].entrypoints,[{type:'thread'},{type:'global'}]);
+  for(const marker of ['Planned · Not started','Draft synced','quickEditor','openai/deepLink','Confirm & log']){
+    assert.ok(text.includes(marker),marker);
+  }
+});
 test('MCP card is self-contained and writes require write scope',()=>{
   const {text}=resourceBody();
   assert.ok(text.includes('connectSession(mountCard,syncSession)'));

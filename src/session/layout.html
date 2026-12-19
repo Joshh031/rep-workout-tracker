@@ -165,6 +165,49 @@
 #rep-live .pin{margin-top:10px;min-height:44px}
 #rep-live .pin input{width:20px;height:20px}
 #rep-live .title{max-width:100%}
+#rep-live .chestMap{position:absolute;right:-4%;width:49%;height:100%;top:0;z-index:-1;pointer-events:none}
+#rep-live .mast.chest:after{display:none}
+#rep-live .mast.chest .when{max-width:62%;gap:5px}
+#rep-live .mast.chest .title{max-width:58%}
+#rep-live .quick .tile{width:100%;min-height:70px;flex-direction:column;gap:3px;padding:6px 1px}
+#rep-live .quick .tile .values{gap:2px}
+#rep-live .quick .slot{min-width:0}
+#rep-live .quick .setno{font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;gap:3px;line-height:1.1}
+#rep-live .quick .tick{height:13px;width:13px;font-size:10px}
+#rep-live .quick .tile:not(.done) .setno{color:var(--muted)}
+#rep-live .quick .adjustSet{width:100%;border-radius:9px;color:var(--blue);font-size:12px;letter-spacing:-.03em;min-height:44px}
+#rep-live .quick .adjustSet[aria-expanded=true]{background:var(--soft)}
+#rep-live .quick .tile.changed:not(.done){background:var(--soft);color:var(--blue)}
+#rep-live .quickEditor{padding:12px 0 2px;border-block:1px solid var(--faint);margin:6px 0 10px}
+#rep-live .quickEditor .split{margin:10px 0 0}
+#rep-live .quickEditor .stepper button{min-height:50px}
+#rep-live .quickEditor .stepper input{font-size:clamp(18px,5.8cqi,26px)}
+#rep-live .quickEditor .setinfo{margin:0;flex-wrap:wrap}
+#rep-live .lift .cue{font-size:13px;margin:0}
+#rep-live .lift .infobox{margin-block:6px 0}
+#rep-live .toolbar .meta{font-size:12px}
+#rep-live .toolbar .linky{font-size:12px}
+#rep-live .status .flex{flex-wrap:wrap}
+#rep-live .status button{min-height:24px}
+#rep-live .status button:after{inset:-9px 0}
+#rep-live .scenarioSummary{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;font-size:12px;color:var(--blue);padding:0 var(--pad);border-bottom:1px solid var(--faint)}
+#rep-live .scenarioSummary span{color:var(--muted)}
+#rep-live .quickEditor .under{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:5px}
+#rep-live .quickEditor .under .primary{min-height:44px;flex:1;padding:8px}
+#rep-live .quickEditor .under .linky{min-width:48px}
+#rep-live .quick .weight.decimal{font-size:clamp(17px,5.3cqi,23px)}
+#rep-live .quick .weight.longval{font-size:clamp(12px,3.8cqi,18px)}
+#rep-live .when{font-size:12px}
+#rep-live .micro{overflow-wrap:anywhere}
+#rep-live .info{line-height:1.45}
+@container (width<355px){
+#rep-live .quick .tiles{gap:4px}
+#rep-live .quick .setno{font-size:11px;letter-spacing:-.04em}
+#rep-live .quick .tick{width:12px;height:12px}
+#rep-live .quickEditor .split{grid-template-columns:1.12fr 1fr;gap:5px}
+#rep-live .quickEditor .stepper input{font-size:17px}
+#rep-live .toolbar .meta,#rep-live .toolbar .linky{font-size:11px}
+}
 </style>
 <div class="product">
 <div class="hero">
@@ -204,6 +247,32 @@
 <g transform="translate(117 -4)"><use href="#repSide18"/><use href="#repSide18" transform="scale(-1 1)"/><path d="M0 30V145" stroke="#061e47" stroke-width="1.5"/></g>
 </g>
 </svg>
+<svg class="chestMap" viewBox="0 0 218 176" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Chest muscle map. The upper chest is highlighted in bright blue.">
+ <defs>
+  <linearGradient id="rpChesttorso" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#779dda"/><stop offset=".5" stop-color="#244f98"/><stop offset="1" stop-color="#0d2a5b"/></linearGradient>
+  <linearGradient id="rpChestpec" x1=".65" x2=".2" y1=".1" y2="1"><stop stop-color="#89dcff"/><stop offset=".36" stop-color="#3999ff"/><stop offset=".78" stop-color="#2064ed"/><stop offset="1" stop-color="#183fba"/></linearGradient>
+  <linearGradient id="rpChestupper" x1="0" x2=".6" y1="0" y2=".9"><stop stop-color="#d7ffff"/><stop offset=".5" stop-color="#69e3ff"/><stop offset="1" stop-color="#2ba4ff"/></linearGradient>
+  <linearGradient id="rpChestf" x1="0" x2="0" y1="0" y2="1"><stop stop-color="white"/><stop offset=".57" stop-color="white"/><stop offset="1" stop-color="#181818"/></linearGradient>
+  <mask id="rpChestfade"><rect width="218" height="176" fill="url(#rpChestf)"/></mask>
+  <g id="rpChesthalf" stroke="#0a2d68" stroke-width=".9" stroke-linejoin="round">
+   <path d="M0 -6H19L18 11Q18 24 34 30L65 37Q87 39 91 67L95 89Q106 110 102 132L108 178H83L74 142L60 102L55 91L43 120L39 139L44 181H0Z" fill="url(#rpChesttorso)"/>
+   <path d="M19 2Q18 22 35 30L61 36L34 37L4 45Q13 25 19 2M0 8L10 5L0 39" fill="#214f91"/>
+   <path d="M4 45Q33 33 62 37M16 2Q14 23 4 40" fill="none" stroke="#afdcff" opacity=".8"/>
+   <path d="M59 37Q87 34 91 69L86 81L73 71L59 56L48 41Z" fill="url(#rpChesttorso)"/>
+   <path d="M55 38Q80 37 88 59M69 41Q81 48 84 65" fill="none" stroke="#95caff" opacity=".65"/>
+   <path d="M62 66Q78 72 86 97L85 130Q69 119 65 98Z" fill="url(#rpChesttorso)"/>
+   <path d="M2 50Q32 36 52 36Q58 39 70 66Q58 66 53 78Q37 91 14 88Q2 87 2 76Z" fill="url(#rpChestpec)"/>
+   <path d="M2 50Q32 36 52 36L67 61Q45 47 2 62Z" fill="url(#rpChestupper)"/>
+   <g fill="none" stroke="#c7f2ff" stroke-width=".8" opacity=".75">
+    <path d="M6 53Q47 37 64 56M5 60Q47 45 65 59M5 67Q44 55 66 61M5 75Q38 69 65 62M12 84Q35 82 63 64"/>
+   </g>
+   <path d="M2 91Q15 91 22 90Q26 94 21 106L3 108ZM3 111L21 109Q24 117 20 126L3 127ZM3 130L20 129L16 146L3 148ZM3 151L17 150L13 175H2Z" fill="url(#rpChesttorso)"/>
+   <path d="M25 91L53 79L45 91L28 100ZM27 103L46 94L42 104L28 112ZM27 115L43 108L40 121L26 127ZM24 130L39 124L37 146L18 163Z" fill="#28599e"/>
+  </g>
+ </defs>
+ <g fill="none" stroke="#9ed1ff" opacity=".31" stroke-width=".75"><circle cx="109" cy="87" r="84"/><circle cx="109" cy="87" r="96" stroke-dasharray="3 5"/><path d="M8 65H210M109 0V174"/></g>
+ <g mask="url(#rpChestfade)"><g transform="translate(109 2)"><use href="#rpChesthalf"/><use href="#rpChesthalf" transform="scale(-1 1)"/></g></g>
+</svg>
 <div class="brandline flex"><div class="brand">REP</div><div class="micro">Live workout</div></div>
 <div class="title" role="heading" aria-level="2">REP</div>
 <div class="flex when"><span>Today</span><span class="sep"></span><span id="rp-est"></span><span class="sep"></span><span id="rp-n">sets</span></div>
@@ -221,7 +290,7 @@
 <div id="rp-clock" class="clock" hidden><div class="flex">Rest <strong id="rp-time" role="timer"></strong></div><div class="flex"><button class="linky" data-act="more">+15s</button><button class="linky" data-act="stop">End rest</button></div></div>
 <div id="rp-msg" class="notice" role="alert" hidden></div>
 <div id="rp-alert" class="notice" hidden role="status"></div><div id="rp-scenarios"></div><div id="rp-body"></div>
-<div class="footer"><span>Only checked sets go into history</span><button class="linky" data-act="backup">Backup</button></div>
+<div class="footer"><span>History updates only after you confirm.</span><button class="linky" data-act="backup">Backup</button></div>
 </div>
 </div>
 <!-- Subset fonts under OFL 1.1

@@ -5,6 +5,7 @@ const $=q=>root.querySelector(q),body=$('#rp-body'),indicator=$('#rp-save'),aler
 const scenarioPanel=$('#rp-scenarios')
 const key=row.session_key, [day,type]=key.split('_')
 const dateLabel=new Date(day+'T12:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'})
+let adjusting=false,compare=false,expanded=false
 let d,mode='plan',tone='',status='',locked=false,archive=false
 const stop=new AbortController(), event=(target,name,fn)=>target.addEventListener(name,fn,{signal:stop.signal})
 const sync=syncSession(row,request,storage,syncEvent)
@@ -26,9 +27,10 @@ function save(){if(!archive)sync.change(d)}
 function banner(html=''){alertBox.innerHTML=html;alertBox.hidden=!html}
 function syncEvent({state,head,pending,conflict,local}){
   if(state==='reload'){
+    adjusting=false
     d=clone(head.snapshot);archive=!!head.workout_id
     if(archive)d.end=0
-    banner();draftFlag(archive?'Recorded':'Saved to REP','good')
+    banner();draftFlag(archive?'Recorded':'Draft synced','good')
     body.inert=false;$('.navrow').inert=false
     show(archive?'review':'plan');return
   }
@@ -42,13 +44,13 @@ function syncEvent({state,head,pending,conflict,local}){
   }
   if(archive)return
   if(state==='saving'){draftFlag('Saving…');banner();return}
-  if(state==='saved'){draftFlag('Saved to REP','good');banner();return}
+  if(state==='saved'){draftFlag('Draft synced','good');banner();return}
   if(state==='unreachable' && !pending){draftFlag('Offline','bad');banner('Can’t check for newer changes. '+btn('retry','Reconnect'));return}
   draftFlag(local?'Pending sync':'Unsaved','bad')
   banner((local?'Stored here. REP will retry automatically. ':'Save unverified. Keep this screen open and use Backup. ')+btn('retry','Retry now'))
 }
 async function record(){
-  if(sync.initial().pending){msg('Wait for Saved to REP before finishing.');sync.flush();return}
+  if(sync.initial().pending){msg('Wait for Draft synced before finishing.');sync.flush();return}
   locked=true;body.inert=true;$('.navrow').inert=true;draftFlag('Verifying…')
   try{
     if(!await sync.finish() && !archive)msg('Wait for your draft to sync, then review and confirm again.')
@@ -73,13 +75,15 @@ function top(){
 const n=all().length,done=finished().length
 $('#rp-n').textContent=n+' sets'
 $('.title').textContent=d.title.toUpperCase()
-$('.brandline .micro').textContent=demo?'Demo session':archive?'Workout summary':'Live workout'
+$('.brandline .micro').textContent=demo?'Demo session':archive?'Workout summary':done?'In progress':'Planned · Not started'
 $('.title').style.fontSize=d.title.length>15?'clamp(24px,7.7cqi,45px)':''
 $('.when span').textContent=dateLabel
 $('.anatomy').style.display=type==='back'?'':'none'
+$('.chestMap').style.display=type==='chest'?'':'none'
+$('.mast').classList.toggle('chest',type==='chest')
 $('#rp-est').textContent=archive?'Complete':d.scenario?d.scenario.minutes+' min':d.duration||'Full plan'
-$('#rp-progress').innerHTML='<strong>'+done+' / '+n+'</strong> sets'+(done?' · '+total(finished())+' reps':' complete')
-let next=true
+$('#rp-progress').innerHTML='<strong>'+done+' / '+n+'</strong> sets'+(done?' · '+total(finished())+' reps':' checked')
+let next=done>0
 $('#rp-rail').innerHTML=active().map(e=>'<div style="flex:'+e.s.length+'">'+e.s.map(s=>{const cls=s[2]?'complete':next?'current':'';if(!s[2])next=false;return '<b class="'+cls+'"></b>'}).join('')+'</div>').join('')
 root.querySelectorAll('.navrow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===(['edit','add','delete','remove'].includes(mode)?'train':mode==='backup'?'review':mode)))
 indicator.dataset.act=tone==='bad'?'backup':'review'
@@ -87,9 +91,14 @@ clock()
 }
 function tiles(e,i,live=false){
 return '<div class="tiles" style="--n:'+Math.min(e.s.length,5)+'">'+e.s.map((s,j)=>{
-const isActive=live&&d.b===j,changed=s[0]!==s[3]||s[1]!==s[4]
+const isActive=(live||adjusting)&&d.a===i&&d.b===j,changed=s[0]!==s[3]||s[1]!==s[4]
 const label=(live?'Edit ':'Toggle ')+esc(e.n)+', set '+(j+1)+', '+s[0]+' pounds, '+s[1]+' reps'+(s[2]?', completed':'')
-return btn(live?'select':'toggle','<span class="tick" aria-hidden="true">'+(s[2]?'✓':'')+'</span><span class="values"><span class="weight '+(String(s[0]).length>=5?'longval':String(s[0]).length>=4?'decimal':'')+'">'+s[0]+'</span><span class="repcnt">× '+s[1]+'</span></span>','tile'+(s[2]?' done':'')+(isActive?' focus':'')+(changed?' changed':''),'data-i="'+i+'" data-j="'+j+'" aria-label="'+label+'" aria-pressed="'+!!(live?isActive:s[2])+'"')
+const tick='<span class="tick" aria-hidden="true">'+(s[2]?'✓':'')+'</span>'
+const lead=live?tick:'<span class="setno">'+tick+' SET '+(j+1)+'</span>'
+const tile=btn(live?'select':'toggle',lead+'<span class="values"><span class="weight '+(String(s[0]).length>=5?'longval':String(s[0]).length>=4?'decimal':'')+'">'+s[0]+'</span><span class="repcnt">× '+s[1]+'</span></span>','tile'+(s[2]?' done':'')+(isActive?' focus':'')+(changed?' changed':''),'data-i="'+i+'" data-j="'+j+'" aria-label="'+label+'" aria-pressed="'+!!(live?isActive:s[2])+'"')
+if(live)return tile
+const action=btn('adjust',isActive?'Close':'± Edit','adjustSet','data-i="'+i+'" data-j="'+j+'" aria-expanded="'+isActive+'" aria-label="Adjust '+esc(e.n)+', set '+(j+1)+'"')
+return '<div class="slot">'+tile+action+'</div>'
 }).join('')+'</div>'
 }
 function hint(e){
@@ -99,23 +108,35 @@ return esc(e.cue)
 function scenarioBar(){
   const choice=d.scenario?.minutes||0, needs=remainingTime(d), budget=choice&&needs>choice
   const counts=visibleCounts(d)
+  if(!expanded)return btn('scenarios','Time options  ▾ <span>'+ (choice?choice+' min · ':'Full · ')+'~'+needs+' min left</span>','scenarioSummary','aria-expanded="false"')
   const removed=d.ex.flatMap((e,i)=>counts[i]===e.s.length?[]:[esc(e.n)+' −'+(e.s.length-counts[i])])
   const pinned=d.ex.filter(e=>e.pin).map(e=>esc(e.n))
   const title=finished().length?'Time left':'Time available'
   const protectedLifts=d.ex.filter((e,i)=>counts[i]===e.s.length&&/calf|calves|glute|hip[ -]?(thrust|abduct)/i.test(e.n)).map(e=>esc(e.n))
-  return '<div class="scenarios"><div class="flex spread"><b>'+title+'</b><span class="'+(budget?'warn':'')+'">~'+needs+' min remaining</span></div><div class="sc-buttons">'+
+  return btn('scenarios','Time options  ▴ <span>Hide</span>','scenarioSummary','aria-expanded="true"')+'<div class="scenarios"><div class="flex spread"><b>'+title+'</b><span class="'+(budget?'warn':'')+'">~'+needs+' min remaining</span></div><div class="sc-buttons">'+
     [30,40,50,0].map(m=>btn('budget',m?m+' min':'Full','','data-m="'+m+'" aria-pressed="'+(choice===m)+'"')).join('')+'</div>'+
     (budget?'<div class="cue warn">Protected work needs more time. Rest periods stayed unchanged.</div>':'')+
     (removed.length&&protectedLifts.length?'<div class="cue"><strong>Kept in full</strong> · '+protectedLifts.join(' · ')+'</div>':'')+
     (removed.length?'<div class="cue"><strong>Set aside</strong> · '+removed.join(' · ')+'</div>':'')+
-    (pinned.length?'<div class="cue">Pinned · '+pinned.join(', ')+'</div>':'')+
+    (pinned.length?'<div class="cue">Pinned · '+(pinned.length===d.ex.length?'All exercises':pinned.join(', '))+'</div>':'')+
     (choice && d.scenario.done!==finished().length && hasOpen()?btn('refit','Recalculate for '+choice+' min left'):'')+'</div>'
 }
+function quickEditor(e,i){
+  if(!adjusting||i!==d.a)return ''
+  const s=e.s[d.b]
+  return '<div class="quickEditor"><div class="flex spread setinfo"><b>Set '+(d.b+1)+(s[2]?' · Checked':' · Unchecked')+'</b><span>Target '+s[3]+' × '+s[4]+'</span></div>'+
+    '<div class="split">'+step(0,s[0],'Weight (lb)')+step(1,s[1],'Reps')+'</div>'+
+    '<div class="under">'+btn('original','Reset')+btn('adjust', 'Close','linky','data-i="'+i+'" data-j="'+d.b+'"')+
+    btn('toggle',s[2]?'Uncheck set':'Check set','primary','data-i="'+i+'" data-j="'+d.b+'"')+'</div></div>'
+}
 function plan(){
-
-return '<div class="toolbar"><span class="meta"><strong>LB × REPS</strong> · Tap a set to check off</span>'+btn('train','Train '+icon('arrow-right'))+'</div>'+
-active().map(({idx:i,...e})=>'<section class="lift">'+btn('open','<span class="liftName">'+esc(e.n)+(e.pin?' · Pinned':'')+'</span><span class="rest flex">'+icon('timer')+restFor(e)+'</span><span class="chev">›</span>','liftHead','data-i="'+i+'" aria-label="Open '+esc(e.n)+' for details and editing"')+tiles(e,i)+(e.cue?'<div class="cue">'+hint(e)+'</div>':'')+'</section>').join('')+
-'<div class="strip">'+btn('add','+ Add exercise')+(d.cuts.length||d.scenario?btn('full','Restore full plan'):'')+'</div>'
+const history=d.ex.some(e=>e.history)
+return '<div class="toolbar"><span class="meta"><strong>LB × REPS</strong> · Tap to check off</span>'+
+  (history?btn('compare',compare?'Hide previous':'Compare last','linky','aria-pressed="'+compare+'"'):'')+'</div>'+
+  active().map(({idx:i,...e})=>'<section class="lift quick">'+btn('open','<span class="liftName">'+esc(e.n)+'</span><span class="rest flex">'+icon('timer')+fmt(e.t)+' rest</span><span class="chev">›</span>','liftHead','data-i="'+i+'" aria-label="Open '+esc(e.n)+' for details and editing"')+
+    tiles(e,i)+quickEditor(e,i)+(e.cue?'<div class="cue">'+hint(e)+'</div>':'')+
+    (compare&&e.history?'<div class="infobox"><span class="micro">Previous session</span>'+esc(e.history)+'</div>':'')+'</section>').join('')+
+  '<div class="strip">'+btn('add','+ Add exercise')+(d.cuts.length||d.scenario?btn('full','Restore full plan'):'')+'</div>'
 }
 function step(field,v,unit){
 return '<div><div class="unit">'+unit+'</div><div class="stepper">'+btn('minus','−','','data-f="'+field+'" aria-label="Decrease '+unit+'"')+'<input type="number" min="'+(field?1:0)+'" max="'+(field?999:2000)+'" step="'+(field?1:0.01)+'" data-f="'+field+'" aria-label="'+unit+'" inputmode="'+(field?'numeric':'decimal')+'" value="'+v+'">'+btn('plus','+','','data-f="'+field+'" aria-label="Increase '+unit+'"')+'</div></div>'
@@ -147,7 +168,7 @@ return lines.join(String.fromCharCode(10))
 function log(){
 const done=finished(),wt=done.reduce((a,s)=>a+s[0]*s[1],0)
 return '<div class="inner"><div class="statrow meta"><div><b>'+done.length+'</b>Sets done</div><div><b>'+total(done)+'</b>Reps</div><div><b>'+wt.toLocaleString('en-US')+'</b>Lb lifted</div></div>'+
-(archive?'<div class="info under">'+(demo?'Demo only':'Recorded in REP')+' · '+esc(day)+'</div>':'')+
+(archive?'<div class="info under">'+(demo?'Demo only':'Recorded in REP')+' · '+esc(day)+'</div>':'<div class="info under">'+(done.length?'Draft only. Confirm the checked sets to add them to history.':'Planned · No sets checked. Nothing in workout history.')+'</div>')+
 active().map(({idx:i,...e})=>{const ls=e.s.filter(s=>s[2]);return '<div class="logline"><div><strong>'+esc(e.n)+'</strong><div class="meta">'+(ls.length?ls.map(pair).join('  /  '):'No completed sets')+'</div></div>'+(archive?ls.length+' sets':btn('open',ls.length+'/'+e.s.length+' ›','linky','data-i="'+i+'" aria-label="Review '+esc(e.n)+'"'))+'</div>'}).join('')+
 (archive?(d.note?'<div class="cue">'+esc(d.note)+'</div>':''):'<label class="field">Session notes<textarea id="rp-notes" rows="2" maxlength="350" placeholder="Effort, range of motion, substitutions…">'+esc(d.note)+'</textarea></label>')+
 (done.length&&!archive?'<div class="under">'+btn('finish','Finish workout · '+done.length+' sets','primary wide')+'</div>':'')+
@@ -176,7 +197,7 @@ root.querySelectorAll('button').forEach(b=>b.classList.add('cursor-interaction')
 window.lucide?.createIcons({attrs:{width:16,height:16}})
 }
 function show(m,write=false){
-msg();mode=m;render()
+msg();if(m!=='plan'||mode!=='plan')adjusting=false;mode=m;render()
 if(write)save()
 }
 function choose(i,j){
@@ -191,6 +212,7 @@ if(d.ex[i].s.slice(0,visibleCounts(d)[i]).some(s=>!s[2])){choose(i);return true}
 return false
 }
 function mark(i,j,live){
+adjusting=false
 const e=d.ex[i],s=e.s[j]
 s[2]=s[2]?0:1
 choose(i,j)
@@ -211,7 +233,10 @@ function edited(){
 const el=$('#rp-complete'),s=d.ex[d.a].s[d.b]
 if(el&&!s[2])el.textContent='Complete set '+(d.b+1)+' · '+pair(s)
 const tile=body.querySelector('.tile.focus')
-if(tile){tile.querySelector('.weight').textContent=s[0];tile.querySelector('.repcnt').textContent='× '+s[1];tile.classList.toggle('changed',s[0]!==s[3]||s[1]!==s[4])}
+if(tile){tile.setAttribute('aria-label',(mode==='plan'?'Toggle ':'Edit ')+d.ex[d.a].n+', set '+(d.b+1)+', '+s[0]+' pounds, '+s[1]+' reps'+(s[2]?', completed':''))
+const weight=tile.querySelector('.weight')
+weight.textContent=s[0];weight.classList.toggle('longval',String(s[0]).length>=5);weight.classList.toggle('decimal',String(s[0]).length===4)
+tile.querySelector('.repcnt').textContent='× '+s[1];tile.classList.toggle('changed',s[0]!==s[3]||s[1]!==s[4])}
 }
 event(body,'input',ev=>{
 const v=ev.target
@@ -251,7 +276,15 @@ case 'retry':sync.flush();sync.refresh();return
 case 'remote':sync.resolve(false);return
 case 'mine':if(window.confirm('Use the edits on this screen in place of REP’s newer draft?'))sync.resolve(true);return
 case 'record':record();return
+case 'scenarios':expanded=!expanded;scenarioPanel.innerHTML=scenarioBar();return
+case 'compare':compare=!compare;show('plan');return
+case 'adjust':{
+const shouldOpen=!(adjusting&&d.a===i&&d.b===j)
+if(shouldOpen)choose(i,j)
+adjusting=shouldOpen;show('plan');return
+}
 case 'budget':case 'refit':case 'full':{
+adjusting=false
 const mins=act==='refit'?d.scenario.minutes:act==='budget'?Number(u.dataset.m):0
 applyTime(d,mins);if(mode==='train'&&d.ex[d.a].s[d.b][2])advance()
 show(mode,true);return
@@ -266,9 +299,9 @@ case 'complete':case 'uncheck':mark(d.a,d.b,true);return
 case 'advance':show(advance()?'train':'review',true);return
 case 'plus':case 'minus':{
 const f=Number(u.dataset.f),n=+(s[f]+(act==='plus'?1:-1)*(f?1:e.i)).toFixed(2)
-const old=s[0];s[f]=f?Math.min(999,Math.max(1,n)):Math.min(2000,Math.max(0,n));if(!f)mirrorSled(d,old);show('train',true);return
+const old=s[0];s[f]=f?Math.min(999,Math.max(1,n)):Math.min(2000,Math.max(0,n));if(!f)mirrorSled(d,old);show(mode,true);return
 }
-case 'original':{const w=s[0];s[0]=s[3];s[1]=s[4];mirrorSled(d,w);show('train',true);return}
+case 'original':{const w=s[0];s[0]=s[3];s[1]=s[4];mirrorSled(d,w);show(mode,true);return}
 
 case 'more':d.end=Math.max(Date.now(),d.end)+15000;clock();save();return
 case 'stop':d.end=0;clock();save();return
@@ -310,7 +343,7 @@ render()
 if(init.conflict)syncEvent({...init,state:'conflict'})
 else if(init.pending)sync.flush()
 else if(offline)syncEvent({...init,state:'unreachable'})
-else draftFlag(archive?'Recorded':'Saved to REP','good')
+else draftFlag(archive?'Recorded':'Draft synced','good')
 const wake=()=>sync.refresh()
 event(window,'online',wake)
 event(window,'pageshow',wake)
@@ -318,5 +351,7 @@ event(window,'focus',wake)
 event(window,'pagehide',()=>sync.flush())
 event(document,'visibilitychange',()=>document.hidden?sync.flush():wake())
 const interval=setInterval(()=>{if(d.end)clock()},500)
-return ()=>{stop.abort();clearInterval(interval);sync.close()}
+const close=()=>{stop.abort();clearInterval(interval);sync.close()}
+close.canSwitch=()=>!locked&&!sync.initial().pending&&!sync.initial().conflict
+return close
 }

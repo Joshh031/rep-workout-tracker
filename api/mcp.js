@@ -101,14 +101,14 @@ export default async function handler(req,res){
   console.info(JSON.stringify({event:'rep_mcp_discovery',operation:'initialize'}));
   const negotiated=VERSIONS.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:VERSION;
   res.setHeader('MCP-Protocol-Version',negotiated);
-  return reply(res,msg.id,{protocolVersion:negotiated,capabilities:{tools:{listChanged:false},resources:{}},serverInfo:{name:'rep-workout-tracker',version:'1.2.0'},instructions});
+  return reply(res,msg.id,{protocolVersion:negotiated,capabilities:{tools:{listChanged:false},resources:{}},serverInfo:{name:'rep-workout-tracker',version:'1.3.0'},instructions});
  }
  res.setHeader('MCP-Protocol-Version',version||'2025-03-26');
  if(msg.method==='ping')return reply(res,msg.id,{});
  if(msg.method==='resources/list')return reply(res,msg.id,{resources:[liveResource]});
  if(msg.method==='resources/templates/list')return reply(res,msg.id,{resourceTemplates:[]});
  if(msg.method==='resources/read'){
-  if(![liveResource.uri,'ui://rep/live-v1.html'].includes(msg.params?.uri))return fail(res,msg.id,-32002,'Unknown resource');
+  if(![liveResource.uri,'ui://rep/live-v2.html','ui://rep/live-v1.html'].includes(msg.params?.uri))return fail(res,msg.id,-32002,'Unknown resource');
   return reply(res,msg.id,{contents:[{...resourceBody(),uri:msg.params.uri}]});
  }
  if(msg.method==='tools/list'){
